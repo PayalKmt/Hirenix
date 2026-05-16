@@ -30,12 +30,13 @@ class MyApp extends StatelessWidget {
         title: 'Hirenix',
         debugShowCheckedModeBanner: false,
         theme: CustomTheme.lightTheme,
-        initialRoute: '/',
-        routes: {
-          '/': (context) => const SplashScreen(),
-          '/onboarding': (context) => const OnBoardingScreen(),
-          '/login': (context) => const LoginScreen(),
-        },
+        home: LoginScreen(),
+        // initialRoute: '/',
+        // routes: {
+        //   '/': (context) => const SplashScreen(),
+        //   '/onboarding': (context) => const OnBoardingScreen(),
+        //   '/login': (context) => const LoginScreen(),
+        // },
       ),
     );
   }

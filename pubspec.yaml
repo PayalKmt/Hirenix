@@ -16,7 +16,8 @@ dependencies:
   http: 
   flutter_screenutil: 
   flutter_launcher_icons: 
-  change_app_package_name: 
+  change_app_package_name:
+  firebase_core:  
 
 dev_dependencies:
   flutter_test:

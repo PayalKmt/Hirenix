@@ -1,14 +1,20 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hirenix/cubit/auth/auth_cubit.dart';
+import 'package:hirenix/firebase_options.dart';
 import 'package:hirenix/theme/custom_theme.dart';
 import 'package:hirenix/view/auth/login_screen.dart';
-import 'package:hirenix/view/onBoarding/on_boarding_screen.dart';
-import 'package:hirenix/view/onBoarding/splash_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   SystemChrome.setSystemUIOverlayStyle(
-    SystemUiOverlayStyle(
+    const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
       statusBarBrightness: Brightness.light,
@@ -23,20 +29,17 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
-      designSize: Size(360, 960),
+      designSize: const Size(360, 960),
       minTextAdapt: true,
       splitScreenMode: true,
-      child: MaterialApp(
-        title: 'Hirenix',
-        debugShowCheckedModeBanner: false,
-        theme: CustomTheme.lightTheme,
-        home: LoginScreen(),
-        // initialRoute: '/',
-        // routes: {
-        //   '/': (context) => const SplashScreen(),
-        //   '/onboarding': (context) => const OnBoardingScreen(),
-        //   '/login': (context) => const LoginScreen(),
-        // },
+      child: BlocProvider(
+        create: (_) => AuthCubit(),
+        child: MaterialApp(
+          title: 'Hirenix',
+          debugShowCheckedModeBanner: false,
+          theme: CustomTheme.lightTheme,
+          home: const LoginScreen(),
+        ),
       ),
     );
   }

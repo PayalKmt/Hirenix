@@ -5,7 +5,7 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.5
+  sdk: ^3.11.0
 
 dependencies:
   flutter:
@@ -17,7 +17,9 @@ dependencies:
   flutter_screenutil: 
   flutter_launcher_icons: 
   change_app_package_name:
-  firebase_core:  
+  firebase_core:
+  firebase_auth:
+  equatable: ^2.0.7
 
 dev_dependencies:
   flutter_test:

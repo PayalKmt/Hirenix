@@ -20,6 +20,9 @@ dependencies:
   firebase_core:
   firebase_auth:
   equatable: ^2.0.7
+  dotted_border: ^3.1.0
+  svg_flutter: 
+  file_picker: 
 
 dev_dependencies:
   flutter_test:

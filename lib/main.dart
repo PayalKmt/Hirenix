@@ -7,6 +7,11 @@ import 'package:hirenix/cubit/auth/auth_cubit.dart';
 import 'package:hirenix/firebase_options.dart';
 import 'package:hirenix/theme/custom_theme.dart';
 import 'package:hirenix/view/auth/login_screen.dart';
+import 'package:hirenix/view/auth/signup_screen.dart';
+import 'package:hirenix/view/dashboard/resume_upload_screen.dart';
+import 'package:hirenix/view/onBoarding/on_boarding_screen.dart';
+import 'package:hirenix/view/onBoarding/splash_screen.dart';
+import 'package:hirenix/view/widget/custom_bottom_bar.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,7 +43,16 @@ class MyApp extends StatelessWidget {
           title: 'Hirenix',
           debugShowCheckedModeBanner: false,
           theme: CustomTheme.lightTheme,
-          home: const LoginScreen(),
+          home: const CustomBottomBar(),
+          // initialRoute: '/',
+          // routes: {
+          //   '/': (context) => const SplashScreen(),
+          //   '/onboarding': (context) => const OnBoardingScreen(),
+          //   '/login': (context) => const LoginScreen(),
+          //   '/signup': (context) => const SignUpScreen(),
+          //   '/upload_resume': (context) => const ResumeUploadScreen(),
+          //   '/bottom_bar': (context) => const CustomBottomBar(),
+          // },
         ),
       ),
     );

@@ -30,32 +30,60 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> verifyOtp(String otp, String verificationId) async {
+    print('DEBUG: verifyOtp called with verificationId: $verificationId');
     emit(const AuthLoading());
+    
     try {
       final credential = PhoneAuthProvider.credential(
         verificationId: verificationId,
         smsCode: otp,
       );
-      await FirebaseAuth.instance.signInWithCredential(credential);
+      print('DEBUG: Calling signInWithCredential...');
+      
+      final userCredential = await FirebaseAuth.instance.signInWithCredential(credential).timeout(
+        const Duration(seconds: 30),
+        onTimeout: () => throw Exception('Verification timed out'),
+      );
+      print('DEBUG: signInWithCredential success, user: ${userCredential.user?.uid}');
+      
       if (!isClosed) {
         emit(const AuthVerified());
-        await _handleTokenAndBackend();
+        print('DEBUG: AuthVerified emitted');
       }
+      
+      await _handleTokenAndBackend();
     } on FirebaseAuthException catch (e) {
+      print('DEBUG: FirebaseAuthException: ${e.message}');
       if (!isClosed) emit(AuthError(message: e.message ?? 'Invalid OTP'));
+    } catch (e) {
+      print('DEBUG: General error: $e');
+      if (!isClosed) emit(AuthError(message: 'Verification failed: ${e.toString()}'));
     }
   }
 
   Future<void> _handleTokenAndBackend() async {
     try {
-      final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+      print('DEBUG: Starting token handling...');
+      final user = FirebaseAuth.instance.currentUser;
+      print('DEBUG: User: ${user?.uid}');
+      
+      if (user == null) {
+        if (!isClosed) emit(const AuthError(message: 'User not found'));
+        return;
+      }
+
+      final idToken = await user.getIdToken();
+      print('DEBUG: Got token: ${idToken != null}');
+      
       if (idToken == null) {
         if (!isClosed) emit(const AuthError(message: 'Failed to get auth token'));
         return;
       }
 
       ApiService.setIdToken(idToken);
+      print('DEBUG: Calling API login...');
       final result = await ApiService.login();
+      print('DEBUG: API result: $result');
 
       if (result['success'] != true) {
         if (!isClosed) emit(AuthError(message: result['message'] ?? 'Login failed'));
@@ -63,12 +91,14 @@ class AuthCubit extends Cubit<AuthState> {
       }
 
       final data = result['data'] as Map<String, dynamic>;
-      final user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
+      final userModel = UserModel.fromJson(data['user'] as Map<String, dynamic>);
       final isNewUser = data['isNewUser'] as bool? ?? false;
+      print('DEBUG: Login success, isNewUser: $isNewUser');
 
-      if (!isClosed) emit(Authenticated(user: user, isNewUser: isNewUser));
+      if (!isClosed) emit(Authenticated(user: userModel, isNewUser: isNewUser));
     } catch (e) {
-      if (!isClosed) emit(const AuthError(message: 'Failed to connect to server'));
+      print('DEBUG: Error: $e');
+      if (!isClosed) emit(AuthError(message: 'Failed to connect to server: ${e.toString()}'));
     }
   }
 

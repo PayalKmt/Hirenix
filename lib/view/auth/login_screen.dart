@@ -45,10 +45,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               );
-            } else {
+} else {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Welcome back, ${state.user.name.isEmpty ? state.user.phone : state.user.name}!')),
+                SnackBar(content: Text('Welcome back, ${state.user.name.isEmpty ? state.user.phone : state.user.name}!'))
               );
+              Navigator.pushNamedAndRemoveUntil(context, '/upload_resume', (route) => false);
             }
           } else if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(

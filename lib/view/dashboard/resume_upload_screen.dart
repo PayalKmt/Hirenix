@@ -1,5 +1,13 @@
+import 'dart:io';
+
+import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hirenix/utils/app_constants.dart';
+import 'package:hirenix/view/widget/custom_button.dart';
+import 'package:hirenix/view/widget/custom_text.dart';
+import 'package:svg_flutter/svg.dart';
+import 'package:file_picker/file_picker.dart';
 
 class ResumeUploadScreen extends StatefulWidget {
   const ResumeUploadScreen({super.key});
@@ -9,23 +17,37 @@ class ResumeUploadScreen extends StatefulWidget {
 }
 
 class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
+  File? selectedFile;
+  String? fileName;
+  double fileUploadProgress = 0.0;
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        appBar: AppBar(),
-        body: Column(
-          children: [
-            _topBar(),
-            SizedBox(height: 20.h),
-            _headerSection(),
-            SizedBox(height: 20.h),
-            _uploadSection(),
-            SizedBox(height: 20.h),
-            _bottomButtons(),
-            SizedBox(height: 20.h),
-            _proTipCard(),
-          ],
+        body: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          child: Column(
+            children: [
+              _topBar(),
+              SizedBox(height: 40.h),
+              _headerSection(),
+              SizedBox(height: 40.h),
+              _uploadSection(),
+              SizedBox(height: 45.h),
+              selectedFile != null
+                  ? Column(
+                      children: [
+                        _uploadedResumeCard(),
+                        SizedBox(height: 40.h),
+                      ],
+                    )
+                  : SizedBox.shrink(),
+              _bottomButtons(),
+              SizedBox(height: 40.h),
+              _proTipCard(),
+            ],
+          ),
         ),
       ),
     );
@@ -37,16 +59,16 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
       children: [
         Row(
           children: [
-            Icon(
-              Icons.auto_awesome,
-              color: const Color(0xFF5B4DFF),
-              size: 20.sp,
-            ),
-            SizedBox(width: 6.w),
+            // Icon(
+            //   Icons.auto_awesome,
+            //   color: const Color(0xFF5B4DFF),
+            //   size: 20.sp,
+            // ),
+            // SizedBox(width: 8.w),
             Text(
-              "ResumeAI",
+              "HireNix",
               style: TextStyle(
-                fontSize: 18.sp,
+                fontSize: 26.sp,
                 fontWeight: FontWeight.bold,
                 color: const Color(0xFF5B4DFF),
               ),
@@ -55,7 +77,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
         ),
 
         CircleAvatar(
-          radius: 18.r,
+          radius: 24.r,
           backgroundImage: const NetworkImage(
             "https://i.pravatar.cc/150?img=12",
           ),
@@ -72,21 +94,21 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
             "Optimize Your Career",
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 30.sp,
+              fontSize: 28.sp,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF111827),
+              color: AppConstants.textPrimaryColor,
             ),
           ),
 
-          SizedBox(height: 12.h),
+          SizedBox(height: 10.h),
 
           Text(
             "Upload your resume to let our AI analyze and\nimprove your job matching score.",
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 15.sp,
+              fontSize: 14.sp,
               height: 1.5,
-              color: Colors.grey.shade600,
+              color: AppConstants.textSecondaryColor,
             ),
           ),
         ],
@@ -95,54 +117,71 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
   }
 
   Widget _uploadSection() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 35.h),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Column(
-        children: [
-          Container(
-            height: 70.h,
-            width: 70.w,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF3F4FF),
-              borderRadius: BorderRadius.circular(20.r),
+    return GestureDetector(
+      onTap: pickFile,
+      child: DottedBorder(
+        options: RoundedRectDottedBorderOptions(
+          dashPattern: [6, 4],
+          strokeWidth: 1,
+          padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 40.w),
+          color: AppConstants.textSecondaryColor.withValues(alpha: .5),
+          radius: Radius.circular(12.r),
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Icon(
+                Icons.upload_file_outlined,
+                size: 160.sp,
+                color: AppConstants.textSecondaryColor.withValues(alpha: .035),
+              ),
             ),
-            child: Icon(
-              Icons.cloud_upload_outlined,
-              color: const Color(0xFF5B4DFF),
-              size: 34.sp,
+            Column(
+              children: [
+                Container(
+                  height: 80.h,
+                  width: 80.h,
+                  decoration: BoxDecoration(
+                    color: AppConstants.primaryColor.withValues(alpha: .05),
+                    borderRadius: BorderRadius.circular(60.r),
+                  ),
+                  child: Icon(
+                    Icons.cloud_upload_outlined,
+                    color: AppConstants.primaryColor,
+                    size: 34.sp,
+                  ),
+                ),
+
+                SizedBox(height: 22.h),
+
+                Text(
+                  "Drop your file here or click to\nbrowse",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                    height: 1.5,
+                    color: AppConstants.textPrimaryColor,
+                  ),
+                ),
+
+                SizedBox(height: 12.h),
+
+                Text(
+                  "SUPPORTED: PDF, DOCX",
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    letterSpacing: 1,
+                    fontWeight: FontWeight.w600,
+                    color: AppConstants.textSecondaryColor.withValues(
+                      alpha: .8,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-
-          SizedBox(height: 22.h),
-
-          Text(
-            "Drop your file here or click to\nbrowse",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              height: 1.5,
-              color: const Color(0xFF111827),
-            ),
-          ),
-
-          SizedBox(height: 12.h),
-
-          Text(
-            "SUPPORTED: PDF, DOCX",
-            style: TextStyle(
-              fontSize: 12.sp,
-              letterSpacing: 1,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade500,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -151,12 +190,14 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     return Container(
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppConstants.scaffoldBgColor,
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(
+          color: AppConstants.textSecondaryColor.withValues(alpha: .2),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: AppConstants.appBlackColor.withValues(alpha: .15),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -167,15 +208,15 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
           Row(
             children: [
               Container(
-                padding: EdgeInsets.all(10.sp),
+                padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4FF),
-                  borderRadius: BorderRadius.circular(12.r),
+                  color: AppConstants.textSecondaryColor.withValues(alpha: .1),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Icon(
                   Icons.description_outlined,
-                  color: const Color(0xFF5B4DFF),
-                  size: 24.sp,
+                  color: AppConstants.primaryColor,
+                  size: 22.sp,
                 ),
               ),
 
@@ -186,9 +227,9 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "My_Resume_2024.pdf",
+                      fileName ?? "",
                       style: TextStyle(
-                        fontSize: 15.sp,
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -196,11 +237,11 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                     SizedBox(height: 4.h),
 
                     Text(
-                      "UPLOADING (60%)",
+                      "UPLOADING (${(fileUploadProgress * 100).round()}%)",
                       style: TextStyle(
-                        fontSize: 11.sp,
+                        fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF5B4DFF),
+                        color: AppConstants.primaryColor,
                       ),
                     ),
                   ],
@@ -209,7 +250,10 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
 
               Text(
                 "1.2MB",
-                style: TextStyle(fontSize: 12.sp, color: Colors.grey.shade500),
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  color: AppConstants.textSecondaryColor.withValues(alpha: .5),
+                ),
               ),
             ],
           ),
@@ -222,22 +266,32 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20.r),
                   child: LinearProgressIndicator(
-                    value: 0.6,
+                    value: fileUploadProgress,
                     minHeight: 6.h,
-                    backgroundColor: Colors.grey.shade200,
-                    valueColor: const AlwaysStoppedAnimation(Color(0xFF5B4DFF)),
+                    backgroundColor: AppConstants.textSecondaryColor.withValues(
+                      alpha: .1,
+                    ),
+                    valueColor: AlwaysStoppedAnimation(
+                      AppConstants.primaryColor,
+                    ),
                   ),
                 ),
               ),
 
               SizedBox(width: 12.w),
 
-              Text(
-                "REMOVE",
-                style: TextStyle(
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    selectedFile = null;
+                    fileName = null;
+                  });
+                },
+                child: CustomText(
+                  text: "REMOVE",
                   fontSize: 11.sp,
                   fontWeight: FontWeight.bold,
-                  color: Colors.red,
+                  color: AppConstants.appRedColor,
                 ),
               ),
             ],
@@ -251,47 +305,16 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     return Row(
       children: [
         Expanded(
-          child: Container(
-            height: 55.h,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(color: Colors.grey.shade300),
-            ),
-            child: Center(
-              child: Text(
-                "Cancel",
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade700,
-                ),
-              ),
-            ),
+          child: CustomButton(
+            text: "Cancel",
+            isOutlined: true,
+            height: 50.h,
+            onPressed: () {},
           ),
         ),
-
         SizedBox(width: 14.w),
-
         Expanded(
-          child: Container(
-            height: 55.h,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14.r),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF2F5BEA), Color(0xFF8E2DE2)],
-              ),
-            ),
-            child: Center(
-              child: Text(
-                "Continue",
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
+          child: CustomButton(text: "Continue", height: 50.h, onPressed: () {}),
         ),
       ],
     );
@@ -301,9 +324,11 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     return Container(
       padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppConstants.scaffoldBgColor,
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(
+          color: AppConstants.textSecondaryColor.withValues(alpha: .1),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -311,13 +336,13 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
           Container(
             padding: EdgeInsets.all(10.sp),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F4FF),
+              color: AppConstants.textSecondaryColor.withValues(alpha: .05),
               borderRadius: BorderRadius.circular(12.r),
             ),
-            child: Icon(
-              Icons.tips_and_updates_outlined,
-              color: const Color(0xFF8E2DE2),
-              size: 22.sp,
+            child: SvgPicture.asset(
+              "assets/svg/pro_tip.svg",
+              width: 22.w,
+              height: 22.h,
             ),
           ),
 
@@ -330,18 +355,20 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                   TextSpan(
                     text: "Pro Tip: ",
                     style: TextStyle(
-                      fontSize: 14.sp,
+                      fontSize: 12.sp,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF8E2DE2),
+                      color: AppConstants.secondaryColor,
                     ),
                   ),
                   TextSpan(
                     text:
                         "Our AI processes PDF files 30% faster. Make sure your contact info is easily readable in the header!",
                     style: TextStyle(
-                      fontSize: 14.sp,
+                      fontSize: 12.sp,
                       height: 1.5,
-                      color: Colors.grey.shade700,
+                      color: AppConstants.textSecondaryColor.withValues(
+                        alpha: .9,
+                      ),
                     ),
                   ),
                 ],
@@ -351,5 +378,18 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> pickFile() async {
+    FilePickerResult? result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['pdf', 'docx'],
+    );
+    if (result != null) {
+      setState(() {
+        selectedFile = File(result.files.single.path!);
+        fileName = result.files.single.name;
+      });
+    }
   }
 }

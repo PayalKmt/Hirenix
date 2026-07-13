@@ -20,7 +20,7 @@ class CustomTopBar extends StatelessWidget {
           style: TextStyle(
             fontSize: 26.sp,
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF5B4DFF),
+            color: AppConstants.primaryColor,
           ),
         ),
 

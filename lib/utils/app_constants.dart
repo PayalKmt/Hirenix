@@ -5,17 +5,17 @@ class AppConstants {
   static const Color surfaceColor = Colors.white;
   static const Color appBlackColor = Color(0xFF1A1D2E);
   static const Color appRedColor = Color(0xFFE74C3C);
-  static const Color primaryColor = Color(0xFF4A6CF7);
-  static const Color secondaryColor = Color(0xFF7C3AED);
+  static const Color primaryColor = Color(0xFF0EA5A0);
+  static const Color secondaryColor = Color(0xFF10B981);
   static const Color textPrimaryColor = Color(0xFF1A1D2E);
   static Color textSecondaryColor = Colors.grey.shade500;
   static const Color borderColor = Color(0xFFE2E8F0);
   static const Color googleColor = Color(0xFFDB4437);
   static const Color linkedinColor = Color(0xFF0A66C2);
-  static const Color successColor = Color(0xFF10B981);
+  static const Color successColor = Color(0xFF059669);
   static const Color dividerColor = Color(0xFFE2E8F0);
   static const Color warningColor = Color(0xFFF59E0B);
-  static const Color tealAccentColor = Color(0xFF0EA5A0);
+  static const Color tealAccentColor = Color(0xFF14B8A6);
 
   static const LinearGradient brandGradient = LinearGradient(
     begin: Alignment.topLeft,

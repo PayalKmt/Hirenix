@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:hirenix/utils/app_constants.dart';
+import 'package:hirenix/view/dashboard/home/home_screen.dart';
+import 'package:hirenix/view/dashboard/jobs/jobs_screen.dart';
+import 'package:hirenix/view/dashboard/profile/profile_screen.dart';
+import 'package:hirenix/view/dashboard/upload/resume_upload_screen.dart';
 import 'package:svg_flutter/svg.dart';
 
 class CustomBottomBar extends StatefulWidget {
@@ -12,26 +16,26 @@ class CustomBottomBar extends StatefulWidget {
 class _CustomBottomBarState extends State<CustomBottomBar> {
   int currentPage = 0;
 
-  List<Widget> pages = [
-    Center(child: Text("Home")),
-    Center(child: Text("Upload")),
-    Center(child: Text("Job")),
-    Center(child: Text("Profile")),
-  ];
+  void _goToTab(int index) => setState(() => currentPage = index);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: pages[currentPage],
+      body: IndexedStack(
+        index: currentPage,
+        children: [
+          HomeScreen(onNavigateToTab: _goToTab),
+          const ResumeUploadScreen(),
+          JobsScreen(onNavigateToTab: _goToTab),
+          const ProfileScreen(),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         backgroundColor: AppConstants.scaffoldBgColor,
         type: BottomNavigationBarType.shifting,
         mouseCursor: SystemMouseCursors.allScroll,
         currentIndex: currentPage,
-        onTap: (value) {
-          currentPage = value;
-          setState(() {});
-        },
+        onTap: _goToTab,
         selectedItemColor: AppConstants.primaryColor,
         unselectedItemColor: AppConstants.textSecondaryColor,
         selectedLabelStyle: TextStyle(

@@ -16,28 +16,14 @@ class AuthLoading extends AuthState {
   const AuthLoading();
 }
 
-class OtpSent extends AuthState {
-  final String verificationId;
-  final int? forceResendingToken;
-
-  const OtpSent({required this.verificationId, this.forceResendingToken});
-
-  @override
-  List<Object?> get props => [verificationId, forceResendingToken];
-}
-
-class AuthVerified extends AuthState {
-  const AuthVerified();
-}
-
 class Authenticated extends AuthState {
   final UserModel user;
-  final bool isNewUser;
+  final String token;
 
-  const Authenticated({required this.user, required this.isNewUser});
+  const Authenticated({required this.user, required this.token});
 
   @override
-  List<Object?> get props => [user, isNewUser];
+  List<Object?> get props => [user, token];
 }
 
 class AuthError extends AuthState {

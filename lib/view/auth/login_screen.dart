@@ -3,11 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hirenix/cubit/auth/auth_cubit.dart';
 import 'package:hirenix/cubit/auth/auth_state.dart';
+import 'package:hirenix/service/oauth_service.dart';
 import 'package:hirenix/utils/app_constants.dart';
 import 'package:hirenix/view/auth/signup_screen.dart';
-import 'package:hirenix/view/widget/custom_app_bar.dart';
-import 'package:hirenix/view/widget/custom_button.dart';
-import 'package:hirenix/view/widget/custom_text.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -17,59 +15,65 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final phoneController = TextEditingController();
-  final countryCode = "+91";
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  bool _obscurePassword = true;
+  bool _rememberMe = false;
 
   @override
   void dispose() {
-    phoneController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar().appBar,
       body: BlocListener<AuthCubit, AuthState>(
         listener: (context, state) {
-          if (state is OtpSent) {
-            _showOtpBottomSheet(state.verificationId);
-          } else if (state is Authenticated) {
-            if (state.isNewUser) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => BlocProvider.value(
-                    value: context.read<AuthCubit>(),
-                    child: const SignUpScreen(),
-                  ),
-                ),
-              );
-} else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Welcome back, ${state.user.name.isEmpty ? state.user.phone : state.user.name}!'))
-              );
-              Navigator.pushNamedAndRemoveUntil(context, '/upload_resume', (route) => false);
-            }
+          if (state is Authenticated) {
+            Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/bottom_bar',
+              (route) => false,
+            );
           } else if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppConstants.appRedColor,
+              ),
             );
             context.read<AuthCubit>().reset();
           }
         },
         child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-            child: SingleChildScrollView(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: Form(
+              key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _topBar(),
-                  SizedBox(height: 35.h),
-                  _formField(),
-                  SizedBox(height: 30.h),
-                  _submitButton(),
+                  SizedBox(height: 40.h),
+                  _buildHeader(),
+                  SizedBox(height: 40.h),
+                  _buildEmailField(),
+                  SizedBox(height: 16.h),
+                  _buildPasswordField(),
+                  SizedBox(height: 12.h),
+                  _buildOptions(),
+                  SizedBox(height: 24.h),
+                  _buildLoginButton(),
+                  SizedBox(height: 20.h),
+                  _buildDivider(),
+                  SizedBox(height: 20.h),
+                  _buildSocialButtons(),
+                  SizedBox(height: 24.h),
+                  _buildSignupLink(),
+                  SizedBox(height: 20.h),
                 ],
               ),
             ),
@@ -79,218 +83,337 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _topBar() {
+  Widget _buildHeader() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: 50.h),
-        CustomText(
-          text: "Welcome Back",
-          fontSize: 30.sp,
-          fontWeight: FontWeight.w700,
+        Text(
+          'Welcome\nBack',
+          style: TextStyle(
+            fontSize: 32.sp,
+            fontWeight: FontWeight.w800,
+            color: AppConstants.appBlackColor,
+            height: 1.2,
+          ),
         ),
-        SizedBox(height: 10.h),
-        CustomText(
-          text: "Elevate your career journey with AI-powered precision.",
-          fontSize: 14.sp,
-          fontWeight: FontWeight.w500,
-          color: const Color(0xff474747),
+        SizedBox(height: 8.h),
+        Text(
+          'Sign in to continue your career journey',
+          style: TextStyle(
+            fontSize: 14.sp,
+            color: AppConstants.textSecondaryColor,
+            fontWeight: FontWeight.w400,
+          ),
         ),
       ],
     );
   }
 
-  Widget _formField() {
+  Widget _buildEmailField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CustomText(
-          text: "Phone Number",
-          fontSize: 14.sp,
-          fontWeight: FontWeight.w600,
+        Text(
+          'Email Address',
+          style: TextStyle(
+            fontSize: 13.sp,
+            fontWeight: FontWeight.w600,
+            color: AppConstants.appBlackColor,
+          ),
         ),
-        SizedBox(height: 10.h),
-        BlocBuilder<AuthCubit, AuthState>(
-          builder: (context, state) {
-            final isLoading = state is AuthLoading;
-            return TextFormField(
-              controller: phoneController,
-              keyboardType: TextInputType.phone,
-              enabled: !isLoading,
-              decoration: InputDecoration(
-                hintText: "Enter your phone number",
-                hintStyle: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w400,
-                  color: const Color(0xffA7A7A7),
-                ),
-                prefixIcon: Padding(
-                  padding: EdgeInsets.all(12.w),
-                  child: CustomText(
-                    text: countryCode,
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                prefixIconConstraints: BoxConstraints(
-                  minWidth: 40.w,
-                  minHeight: 24.h,
-                ),
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: 16.h,
-                  horizontal: 16.w,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(37.sp),
-                  borderSide: const BorderSide(color: Color(0xffCBCBCB)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(37.sp),
-                  borderSide: BorderSide(color: AppConstants.primaryColor),
-                ),
-                disabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(37.sp),
-                  borderSide: const BorderSide(color: Color(0xffCBCBCB)),
+        SizedBox(height: 8.h),
+        TextFormField(
+          controller: _emailController,
+          keyboardType: TextInputType.emailAddress,
+          validator: (v) {
+            if (v == null || v.trim().isEmpty) return 'Email is required';
+            if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(v.trim())) {
+              return 'Enter a valid email';
+            }
+            return null;
+          },
+          decoration: _inputDecoration('Enter your email', Icons.email_outlined),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPasswordField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Password',
+          style: TextStyle(
+            fontSize: 13.sp,
+            fontWeight: FontWeight.w600,
+            color: AppConstants.appBlackColor,
+          ),
+        ),
+        SizedBox(height: 8.h),
+        TextFormField(
+          controller: _passwordController,
+          obscureText: _obscurePassword,
+          validator: (v) {
+            if (v == null || v.trim().isEmpty) return 'Password is required';
+            if (v.trim().length < 6) return 'At least 6 characters';
+            return null;
+          },
+          decoration: _inputDecoration('Enter your password', Icons.lock_outlined).copyWith(
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                color: AppConstants.textSecondaryColor,
+                size: 20.sp,
+              ),
+              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  InputDecoration _inputDecoration(String hint, IconData icon) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(
+        fontSize: 14.sp,
+        color: AppConstants.textSecondaryColor.withValues(alpha: 0.7),
+      ),
+      prefixIcon: Icon(icon, size: 20.sp, color: AppConstants.textSecondaryColor),
+      filled: true,
+      fillColor: AppConstants.surfaceColor,
+      contentPadding: EdgeInsets.symmetric(vertical: 16.h),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14.r),
+        borderSide: BorderSide(color: AppConstants.borderColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14.r),
+        borderSide: BorderSide(color: AppConstants.borderColor),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14.r),
+        borderSide: BorderSide(color: AppConstants.primaryColor, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14.r),
+        borderSide: BorderSide(color: AppConstants.appRedColor),
+      ),
+    );
+  }
+
+  Widget _buildOptions() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 20.h,
+              width: 20.h,
+              child: Checkbox(
+                value: _rememberMe,
+                onChanged: (v) => setState(() => _rememberMe = v ?? false),
+                activeColor: AppConstants.primaryColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4.r),
                 ),
               ),
-            );
-          },
+            ),
+            SizedBox(width: 8.w),
+            Text(
+              'Remember me',
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: AppConstants.textSecondaryColor,
+              ),
+            ),
+          ],
+        ),
+        GestureDetector(
+          onTap: () {},
+          child: Text(
+            'Forgot Password?',
+            style: TextStyle(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w600,
+              color: AppConstants.primaryColor,
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _submitButton() {
+  Widget _buildLoginButton() {
     return BlocBuilder<AuthCubit, AuthState>(
       builder: (context, state) {
-        final isLoading = state is AuthLoading;
-        return CustomButton(
-          text: isLoading ? "Sending OTP..." : "Continue",
-          onPressed: isLoading
-              ? null
-              : () {
-                  final phone = phoneController.text.trim();
-                  if (phone.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please enter phone number')),
-                    );
-                    return;
-                  }
-                  context.read<AuthCubit>().sendOtp("$countryCode$phone");
-                },
+        final loading = state is AuthLoading;
+        return SizedBox(
+          width: double.infinity,
+          height: 52.h,
+          child: ElevatedButton(
+            onPressed: loading
+                ? null
+                : () {
+                    if (_formKey.currentState!.validate()) {
+                      context.read<AuthCubit>().login(
+                            email: _emailController.text.trim(),
+                            password: _passwordController.text.trim(),
+                            enable30Day: _rememberMe,
+                          );
+                    }
+                  },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppConstants.primaryColor,
+              disabledBackgroundColor: AppConstants.primaryColor.withValues(alpha: 0.6),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14.r),
+              ),
+            ),
+            child: loading
+                ? SizedBox(
+                    height: 22.h,
+                    width: 22.h,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    'Sign In',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+          ),
         );
       },
     );
   }
 
-  void _showOtpBottomSheet(String verificationId) {
-    final otpController = TextEditingController();
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30.sp)),
-      ),
-      builder: (sheetContext) {
-        return BlocProvider.value(
-          value: context.read<AuthCubit>(),
-          child: BlocListener<AuthCubit, AuthState>(
-            listener: (ctx, state) {
-              if (state is Authenticated || state is AuthVerified) {
-                Navigator.pop(ctx);
-              } else if (state is AuthError) {
-                ScaffoldMessenger.of(ctx).showSnackBar(
-                  SnackBar(content: Text(state.message)),
-                );
-              }
-            },
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(24.w, 32.h, 24.w, 32.h + MediaQuery.of(sheetContext).viewInsets.bottom),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 60.w,
-                      height: 4.h,
-                      decoration: BoxDecoration(
-                        color: const Color(0xffCBCBCB),
-                        borderRadius: BorderRadius.circular(2.sp),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 30.h),
-                  CustomText(
-                    text: "Verify Phone",
-                    fontSize: 24.sp,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  SizedBox(height: 10.h),
-                  CustomText(
-                    text: "Enter the OTP sent to ${phoneController.text}",
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xff474747),
-                  ),
-                  SizedBox(height: 30.h),
-                  TextFormField(
-                    controller: otpController,
-                    keyboardType: TextInputType.number,
-                    maxLength: 6,
-                    decoration: InputDecoration(
-                      hintText: "Enter OTP",
-                      counterText: "",
-                      hintStyle: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w400,
-                        color: const Color(0xffA7A7A7),
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        vertical: 16.h,
-                        horizontal: 16.w,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(37.sp),
-                        borderSide: const BorderSide(color: Color(0xffCBCBCB)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(37.sp),
-                        borderSide: BorderSide(color: AppConstants.primaryColor),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 30.h),
-                  BlocBuilder<AuthCubit, AuthState>(
-                    builder: (ctx, state) {
-                      final isLoading = state is AuthLoading;
-                      return CustomButton(
-                        text: isLoading ? "Verifying..." : "Verify OTP",
-                        onPressed: isLoading
-                            ? null
-                            : () {
-                                final otp = otpController.text.trim();
-                                if (otp.length != 6) {
-                                  ScaffoldMessenger.of(ctx).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Please enter a valid 6-digit OTP'),
-                                    ),
-                                  );
-                                  return;
-                                }
-                                ctx.read<AuthCubit>().verifyOtp(otp, verificationId);
-                              },
-                      );
-                    },
-                  ),
-                  SizedBox(height: 10.h),
-                ],
-              ),
+  Widget _buildDivider() {
+    return Row(
+      children: [
+        Expanded(child: Divider(color: AppConstants.dividerColor)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Text(
+            'or continue with',
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: AppConstants.textSecondaryColor,
             ),
           ),
+        ),
+        Expanded(child: Divider(color: AppConstants.dividerColor)),
+      ],
+    );
+  }
+
+  Widget _buildSocialButtons() {
+    return Column(
+      children: [
+        _socialButton(
+          label: 'Continue with Google',
+          icon: Icons.g_mobiledata_rounded,
+          color: AppConstants.googleColor,
+          onTap: () => _handleOAuth(OAuthService.signInWithGoogle),
+        ),
+        SizedBox(height: 12.h),
+        _socialButton(
+          label: 'Continue with LinkedIn',
+          icon: Icons.work_outline,
+          color: AppConstants.linkedinColor,
+          onTap: () => _handleOAuth(OAuthService.signInWithLinkedIn),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _handleOAuth(Future<void> Function() signInMethod) async {
+    try {
+      await signInMethod();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            backgroundColor: AppConstants.appRedColor,
+          ),
         );
-      },
+      }
+    }
+  }
+
+  Widget _socialButton({
+    required String label,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 48.h,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          side: BorderSide(color: AppConstants.borderColor),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14.r),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 22.sp, color: color),
+            SizedBox(width: 10.w),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w600,
+                color: AppConstants.appBlackColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSignupLink() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          "Don't have an account? ",
+          style: TextStyle(
+            fontSize: 13.sp,
+            color: AppConstants.textSecondaryColor,
+          ),
+        ),
+        GestureDetector(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SignUpScreen()),
+          ),
+          child: Text(
+            'Sign Up',
+            style: TextStyle(
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w700,
+              color: AppConstants.primaryColor,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

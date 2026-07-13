@@ -1,37 +1,41 @@
 class UserModel {
   final String id;
-  final String phone;
-  final String name;
   final String email;
-  final String photoURL;
+  final String fullname;
+  final String? profilePics;
+  final String provider;
+  final bool enable30Day;
   final String createdAt;
 
   const UserModel({
     required this.id,
-    required this.phone,
-    required this.name,
     required this.email,
-    required this.photoURL,
+    required this.fullname,
+    this.profilePics,
+    this.provider = 'local',
+    this.enable30Day = false,
     required this.createdAt,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id: json['id'] ?? json['_id'] ?? '',
-      phone: json['phone'] ?? '',
-      name: json['fullName'] ?? json['name'] ?? '',
+      id: json['_id'] ?? json['id'] ?? '',
       email: json['email'] ?? '',
-      photoURL: json['profileImage'] ?? json['photoURL'] ?? '',
+      fullname: json['fullname'] ?? json['fullName'] ?? '',
+      profilePics: json['profilePics'],
+      provider: json['provider'] ?? 'local',
+      enable30Day: json['enable30Day'] ?? false,
       createdAt: json['createdAt'] ?? '',
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'phone': phone,
-        'name': name,
+        '_id': id,
         'email': email,
-        'photoURL': photoURL,
+        'fullname': fullname,
+        'profilePics': profilePics,
+        'provider': provider,
+        'enable30Day': enable30Day,
         'createdAt': createdAt,
       };
 }

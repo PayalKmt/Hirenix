@@ -13,16 +13,18 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   flutter_bloc:
-  http: 
-  flutter_screenutil: 
+  http:
+  http_parser:
+  flutter_screenutil:
   flutter_launcher_icons: 
   change_app_package_name:
-  firebase_core:
-  firebase_auth:
+
   equatable: ^2.0.7
   dotted_border: ^3.1.0
   svg_flutter: 
-  file_picker: 
+  file_picker:
+  url_launcher: ^6.3.1
+  app_links: ^6.3.3
 
 dev_dependencies:
   flutter_test:

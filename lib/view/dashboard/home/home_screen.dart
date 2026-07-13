@@ -8,7 +8,6 @@ import 'package:hirenix/cubit/auth/auth_state.dart';
 import 'package:hirenix/model/response/resume_analysis_model.dart';
 import 'package:hirenix/utils/app_constants.dart';
 import 'package:hirenix/view/dashboard/upload/ats_score_detail_screen.dart';
-import 'package:hirenix/view/widget/custom_text.dart';
 import 'package:hirenix/view/widget/custom_top_bar.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -35,6 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
+        backgroundColor: AppConstants.scaffoldBgColor,
         body: RefreshIndicator(
           onRefresh: _onRefresh,
           color: AppConstants.primaryColor,
@@ -45,8 +45,6 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const CustomTopBar(),
-                SizedBox(height: 26.h),
-                _greeting(),
                 SizedBox(height: 22.h),
                 BlocBuilder<AnalysisCubit, AnalysisState>(
                   buildWhen: (previous, current) =>
@@ -55,35 +53,35 @@ class _HomeScreenState extends State<HomeScreen> {
                       current is AnalysisHistoryLoaded ||
                       current is AnalysisHistoryError,
                   builder: (context, state) {
-                    if (state is AnalysisHistoryError) {
-                      return _errorCard(state.message);
-                    }
+                    final isLoading =
+                        state is AnalysisHistoryLoading || state is AnalysisInitial;
+                    final analyses = state is AnalysisHistoryLoaded
+                        ? state.analyses
+                        : const <ResumeAnalysisModel>[];
+                    final latest =
+                        state is AnalysisHistoryLoaded ? state.latestCompleted : null;
+                    final errorMessage =
+                        state is AnalysisHistoryError ? state.message : null;
 
-                    if (state is AnalysisHistoryLoaded) {
-                      final latest = state.latestCompleted;
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          latest != null
-                              ? _scoreCard(latest)
-                              : _uploadCtaCard(),
-                          SizedBox(height: 26.h),
-                          _quickActions(),
-                          SizedBox(height: 26.h),
-                          _recentActivityHeader(),
-                          SizedBox(height: 12.h),
-                          if (state.analyses.isEmpty)
-                            _emptyHistory()
-                          else
-                            ...state.analyses
-                                .take(4)
-                                .map((a) => _historyTile(a)),
-                        ],
-                      );
-                    }
-
-                    // Loading / Initial
-                    return _loadingScoreCard();
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _heroCard(latest: latest, isLoading: isLoading),
+                        SizedBox(height: 24.h),
+                        _quickActions(),
+                        SizedBox(height: 28.h),
+                        _recentActivityHeader(),
+                        SizedBox(height: 12.h),
+                        if (errorMessage != null)
+                          _errorCard(errorMessage)
+                        else if (isLoading)
+                          _historyPlaceholder()
+                        else if (analyses.isEmpty)
+                          _emptyHistory()
+                        else
+                          ...analyses.take(4).map(_historyTile),
+                      ],
+                    );
                   },
                 ),
                 SizedBox(height: 20.h),
@@ -95,35 +93,62 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _greeting() {
-    return BlocBuilder<AuthCubit, AuthState>(
-      builder: (context, state) {
-        final name = state is Authenticated
-            ? state.user.fullname.split(' ').first
-            : 'there';
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CustomText(
-              text: 'Hi $name,',
-              fontSize: 24.sp,
-              fontWeight: FontWeight.bold,
-              color: AppConstants.appBlackColor,
+  Widget _heroCard({required ResumeAnalysisModel? latest, required bool isLoading}) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 22.h),
+      decoration: BoxDecoration(
+        gradient: AppConstants.brandGradient,
+        borderRadius: BorderRadius.circular(24.r),
+        boxShadow: [
+          BoxShadow(
+            color: AppConstants.primaryColor.withValues(alpha: .28),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          BlocBuilder<AuthCubit, AuthState>(
+            builder: (context, state) {
+              final name = state is Authenticated
+                  ? state.user.fullname.split(' ').first
+                  : 'there';
+              return Text(
+                'Hi $name',
+                style: TextStyle(
+                  fontSize: 21.sp,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              );
+            },
+          ),
+          SizedBox(height: 4.h),
+          Text(
+            "Let's boost your career today",
+            style: TextStyle(
+              fontSize: 13.sp,
+              color: Colors.white.withValues(alpha: .82),
             ),
-            SizedBox(height: 6.h),
-            CustomText(
-              text: "Let's boost your career today.",
-              fontSize: 14.sp,
-              color: AppConstants.textSecondaryColor,
-            ),
-          ],
-        );
-      },
+          ),
+          SizedBox(height: 20.h),
+          Container(height: 1, color: Colors.white.withValues(alpha: .18)),
+          SizedBox(height: 18.h),
+          if (isLoading)
+            _heroLoadingRow()
+          else if (latest != null)
+            _heroScoreRow(latest)
+          else
+            _heroEmptyRow(),
+        ],
+      ),
     );
   }
 
-  Widget _scoreCard(ResumeAnalysisModel analysis) {
-    final color = _gradeColor(analysis.overallPercentage);
+  Widget _heroScoreRow(ResumeAnalysisModel analysis) {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -131,156 +156,147 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (_) => AtsScoreDetailScreen(analysisId: analysis.id),
         ),
       ),
-      child: Container(
-        padding: EdgeInsets.all(18.sp),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(color: AppConstants.borderColor),
-          boxShadow: [
-            BoxShadow(
-              color: AppConstants.appBlackColor.withValues(alpha: .04),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 56.w,
+            height: 56.w,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CircularProgressIndicator(
+                  value: analysis.overallPercentage / 100,
+                  strokeWidth: 5.w,
+                  strokeCap: StrokeCap.round,
+                  backgroundColor: Colors.white.withValues(alpha: .2),
+                  valueColor: const AlwaysStoppedAnimation(Colors.white),
+                ),
+                Text(
+                  '${analysis.overallPercentage}',
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 72.w,
-              height: 72.w,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    value: analysis.overallPercentage / 100,
-                    strokeWidth: 7.w,
-                    backgroundColor: AppConstants.scaffoldBgColor,
-                    valueColor: AlwaysStoppedAnimation(color),
+          ),
+          SizedBox(width: 14.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Latest Resume Score',
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    color: Colors.white.withValues(alpha: .8),
+                    fontWeight: FontWeight.w600,
                   ),
-                  Text(
-                    '${analysis.overallPercentage}',
-                    style: TextStyle(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppConstants.appBlackColor,
-                    ),
+                ),
+                SizedBox(height: 3.h),
+                Text(
+                  analysis.fileName ?? 'Your Resume',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            SizedBox(width: 16.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Latest Resume Score',
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: AppConstants.textSecondaryColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    analysis.fileName ?? 'Your Resume',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
-                      color: AppConstants.appBlackColor,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 4.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(6.r),
-                    ),
-                    child: Text(
-                      'Grade ${analysis.overallGrade}',
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.bold,
-                        color: color,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: .18),
+              borderRadius: BorderRadius.circular(20.r),
             ),
-            Icon(
-              Icons.chevron_right,
-              color: AppConstants.textSecondaryColor,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Grade ${analysis.overallGrade}',
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                SizedBox(width: 2.w),
+                const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 14),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _uploadCtaCard() {
+  Widget _heroEmptyRow() {
     return GestureDetector(
       onTap: () => widget.onNavigateToTab(1),
-      child: Container(
-        padding: EdgeInsets.all(20.sp),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18.r),
-          gradient: LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            colors: [AppConstants.primaryColor, AppConstants.secondaryColor],
+      child: Row(
+        children: [
+          Container(
+            padding: EdgeInsets.all(10.sp),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: .18),
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: const Icon(Icons.cloud_upload_outlined, color: Colors.white, size: 20),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Analyze your first resume',
+                  style: TextStyle(
+                    fontSize: 13.5.sp,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  'Get an ATS score in seconds',
+                  style: TextStyle(
+                    fontSize: 11.5.sp,
+                    color: Colors.white.withValues(alpha: .8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 14),
+        ],
+      ),
+    );
+  }
+
+  Widget _heroLoadingRow() {
+    return Row(
+      children: [
+        SizedBox(
+          width: 18.w,
+          height: 18.w,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            valueColor: const AlwaysStoppedAnimation(Colors.white),
+            backgroundColor: Colors.white.withValues(alpha: .2),
           ),
         ),
-        child: Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(12.sp),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .15),
-                borderRadius: BorderRadius.circular(14.r),
-              ),
-              child: Icon(
-                Icons.cloud_upload_outlined,
-                color: Colors.white,
-                size: 26.sp,
-              ),
-            ),
-            SizedBox(width: 14.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Analyze your first resume',
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    'Get an ATS score and tailored job matches',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: Colors.white.withValues(alpha: .9),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 16),
-          ],
+        SizedBox(width: 12.w),
+        Text(
+          'Loading your resume score…',
+          style: TextStyle(fontSize: 12.5.sp, color: Colors.white.withValues(alpha: .85)),
         ),
-      ),
+      ],
     );
   }
 
@@ -288,16 +304,28 @@ class _HomeScreenState extends State<HomeScreen> {
     final actions = [
       {
         'icon': Icons.cloud_upload_outlined,
-        'label': 'Upload\nResume',
+        'label': 'Upload',
         'tab': 1,
+        'color': AppConstants.primaryColor,
       },
-      {'icon': Icons.work_outline_rounded, 'label': 'Job\nMatches', 'tab': 2},
-      {'icon': Icons.person_outline_rounded, 'label': 'My\nProfile', 'tab': 3},
+      {
+        'icon': Icons.work_outline_rounded,
+        'label': 'Jobs',
+        'tab': 2,
+        'color': AppConstants.tealAccentColor,
+      },
+      {
+        'icon': Icons.person_outline_rounded,
+        'label': 'Profile',
+        'tab': 3,
+        'color': AppConstants.warningColor,
+      },
     ];
 
     return Row(
       children: actions.map((action) {
         final isLast = action == actions.last;
+        final color = action['color'] as Color;
         return Expanded(
           child: Padding(
             padding: EdgeInsets.only(right: isLast ? 0 : 12.w),
@@ -307,33 +335,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: EdgeInsets.symmetric(vertical: 16.h),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(color: AppConstants.borderColor),
+                  borderRadius: BorderRadius.circular(18.r),
+                  boxShadow: AppConstants.softShadow(),
                 ),
                 child: Column(
                   children: [
                     Container(
-                      padding: EdgeInsets.all(10.sp),
+                      padding: EdgeInsets.all(11.sp),
                       decoration: BoxDecoration(
-                        color: AppConstants.primaryColor.withValues(
-                          alpha: .1,
-                        ),
-                        borderRadius: BorderRadius.circular(12.r),
+                        color: color.withValues(alpha: .12),
+                        borderRadius: BorderRadius.circular(14.r),
                       ),
-                      child: Icon(
-                        action['icon'] as IconData,
-                        color: AppConstants.primaryColor,
-                        size: 20.sp,
-                      ),
+                      child: Icon(action['icon'] as IconData, color: color, size: 21.sp),
                     ),
                     SizedBox(height: 8.h),
                     Text(
                       action['label'] as String,
-                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 11.sp,
+                        fontSize: 11.5.sp,
                         fontWeight: FontWeight.w600,
-                        height: 1.3,
                         color: AppConstants.textPrimaryColor,
                       ),
                     ),
@@ -408,17 +428,15 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: EdgeInsets.all(12.sp),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: AppConstants.borderColor),
+            borderRadius: BorderRadius.circular(16.r),
+            boxShadow: AppConstants.softShadow(),
           ),
           child: Row(
             children: [
               Container(
                 padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
-                  color: AppConstants.textSecondaryColor.withValues(
-                    alpha: .1,
-                  ),
+                  color: AppConstants.textSecondaryColor.withValues(alpha: .1),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Icon(
@@ -445,7 +463,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(height: 3.h),
                     Text(
                       statusLabel,
-                      style: TextStyle(fontSize: 12.sp, color: statusColor, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: statusColor,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -462,13 +484,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _loadingScoreCard() {
+  Widget _historyPlaceholder() {
     return Container(
-      height: 108.h,
+      height: 96.h,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: AppConstants.borderColor),
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: AppConstants.softShadow(),
       ),
       child: const Center(
         child: CircularProgressIndicator(color: AppConstants.primaryColor),
@@ -482,7 +504,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: AppConstants.borderColor),
+        boxShadow: AppConstants.softShadow(),
       ),
       child: Column(
         children: [
@@ -517,7 +539,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppConstants.borderColor),
+        boxShadow: AppConstants.softShadow(),
       ),
       child: Text(
         'No resumes analyzed yet',

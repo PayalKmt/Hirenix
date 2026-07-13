@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hirenix/model/response/user_model.dart';
 import 'package:hirenix/service/api_service.dart';
+import 'package:hirenix/service/session_storage.dart';
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
@@ -31,10 +34,11 @@ class AuthCubit extends Cubit<AuthState> {
       final user = UserModel.fromJson(userData);
 
       ApiService.setToken(token);
+      await SessionStorage.saveSession(token: token, user: user.toJson());
       emit(Authenticated(user: user, token: token));
     } catch (e, stack) {
       debugPrint('Login error: $e\n$stack');
-      emit(AuthError(message: 'Connection failed. Please try again.'));
+      emit(const AuthError(message: 'Connection failed. Please try again.'));
     }
   }
 
@@ -63,18 +67,62 @@ class AuthCubit extends Cubit<AuthState> {
       final user = UserModel.fromJson(userData);
 
       ApiService.setToken(token);
+      await SessionStorage.saveSession(token: token, user: user.toJson());
       emit(Authenticated(user: user, token: token));
     } catch (e, stack) {
       debugPrint('Signup error: $e\n$stack');
-      emit(AuthError(message: 'Connection failed. Please try again.'));
+      emit(const AuthError(message: 'Connection failed. Please try again.'));
+    }
+  }
+
+  /// Restores a previously saved session (if any and still valid) without
+  /// hitting the network, so a returning user skips straight past login.
+  Future<void> tryAutoLogin() async {
+    try {
+      final session = await SessionStorage.loadSession();
+      if (session == null) {
+        emit(const AuthInitial());
+        return;
+      }
+
+      final token = session['token'] as String;
+      if (_isTokenExpired(token)) {
+        await SessionStorage.clearSession();
+        emit(const AuthInitial());
+        return;
+      }
+
+      final user = UserModel.fromJson(session['user'] as Map<String, dynamic>);
+      ApiService.setToken(token);
+      emit(Authenticated(user: user, token: token));
+    } catch (e, stack) {
+      debugPrint('Auto-login error: $e\n$stack');
+      emit(const AuthInitial());
     }
   }
 
   Future<void> logout() async {
     await ApiService.logout();
     ApiService.clearToken();
+    await SessionStorage.clearSession();
     emit(const AuthInitial());
   }
 
   void reset() => emit(const AuthInitial());
+
+  bool _isTokenExpired(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return true;
+
+      final payload = utf8.decode(base64Url.decode(base64Url.normalize(parts[1])));
+      final claims = jsonDecode(payload) as Map<String, dynamic>;
+      final exp = claims['exp'] as int?;
+      if (exp == null) return false;
+
+      return DateTime.now().isAfter(DateTime.fromMillisecondsSinceEpoch(exp * 1000));
+    } catch (_) {
+      return true;
+    }
+  }
 }

@@ -47,15 +47,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Profile',
-                      style: TextStyle(
-                        fontSize: 22.sp,
-                        fontWeight: FontWeight.bold,
-                        color: AppConstants.appBlackColor,
-                      ),
-                    ),
-                    SizedBox(height: 20.h),
                     _profileHeader(user),
                     SizedBox(height: 20.h),
                     _statsRow(),
@@ -86,28 +77,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _profileHeader(UserModel? user) {
     final hasPhoto = (user?.profilePics ?? '').isNotEmpty;
     return Container(
-      padding: EdgeInsets.all(18.sp),
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 22.h),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: AppConstants.borderColor),
+        gradient: AppConstants.brandGradient,
+        borderRadius: BorderRadius.circular(24.r),
+        boxShadow: [
+          BoxShadow(
+            color: AppConstants.primaryColor.withValues(alpha: .28),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 32.r,
-            backgroundColor: AppConstants.primaryColor.withValues(alpha: .12),
-            backgroundImage: hasPhoto ? NetworkImage(user!.profilePics!) : null,
-            child: hasPhoto
-                ? null
-                : Text(
-                    _initials(user?.fullname ?? ''),
-                    style: TextStyle(
-                      color: AppConstants.primaryColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 22.sp,
+          Container(
+            padding: EdgeInsets.all(3.sp),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white.withValues(alpha: .5), width: 2),
+            ),
+            child: CircleAvatar(
+              radius: 30.r,
+              backgroundColor: Colors.white.withValues(alpha: .18),
+              backgroundImage: hasPhoto ? NetworkImage(user!.profilePics!) : null,
+              child: hasPhoto
+                  ? null
+                  : Text(
+                      _initials(user?.fullname ?? ''),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20.sp,
+                      ),
                     ),
-                  ),
+            ),
           ),
           SizedBox(width: 16.w),
           Expanded(
@@ -116,33 +121,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Text(
                   user?.fullname ?? 'Guest User',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 17.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppConstants.appBlackColor,
+                    color: Colors.white,
                   ),
                 ),
                 SizedBox(height: 4.h),
                 Text(
                   user?.email ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13.sp,
-                    color: AppConstants.textSecondaryColor,
+                    color: Colors.white.withValues(alpha: .82),
                   ),
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: 10.h),
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                   decoration: BoxDecoration(
-                    color: AppConstants.secondaryColor.withValues(alpha: .1),
-                    borderRadius: BorderRadius.circular(6.r),
+                    color: Colors.white.withValues(alpha: .18),
+                    borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Text(
                     _providerLabel(user?.provider),
                     style: TextStyle(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.bold,
-                      color: AppConstants.secondaryColor,
+                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -196,13 +205,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppConstants.borderColor),
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: AppConstants.softShadow(),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppConstants.primaryColor, size: 20.sp),
+          Container(
+            padding: EdgeInsets.all(8.sp),
+            decoration: BoxDecoration(
+              color: AppConstants.primaryColor.withValues(alpha: .1),
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Icon(icon, color: AppConstants.primaryColor, size: 18.sp),
+          ),
           SizedBox(height: 8.h),
           Text(
             value,
@@ -235,8 +251,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: EdgeInsets.all(16.sp),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(color: AppConstants.borderColor),
+              borderRadius: BorderRadius.circular(16.r),
+              boxShadow: AppConstants.softShadow(),
             ),
             child: Column(
               children: [
@@ -261,8 +277,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(14.r),
-                border: Border.all(color: AppConstants.borderColor),
+                borderRadius: BorderRadius.circular(16.r),
+                boxShadow: AppConstants.softShadow(),
               ),
               child: Text(
                 'No resumes analyzed yet',
@@ -307,8 +323,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: EdgeInsets.all(12.sp),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: AppConstants.borderColor),
+            borderRadius: BorderRadius.circular(16.r),
+            boxShadow: AppConstants.softShadow(),
           ),
           child: Row(
             children: [

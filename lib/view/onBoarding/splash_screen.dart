@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hirenix/cubit/auth/auth_cubit.dart';
+import 'package:hirenix/cubit/auth/auth_state.dart';
+import 'package:hirenix/service/session_storage.dart';
 import 'package:hirenix/utils/app_constants.dart';
 import 'package:hirenix/view/widget/custom_text.dart';
 
@@ -13,12 +17,31 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        Navigator.pushNamed(context, '/onboarding');
-      }
-    });
     super.initState();
+    _bootstrap();
+  }
+
+  Future<void> _bootstrap() async {
+    final minSplashDelay = Future.delayed(const Duration(seconds: 2));
+    final authCubit = context.read<AuthCubit>();
+
+    await authCubit.tryAutoLogin();
+    await minSplashDelay;
+    if (!mounted) return;
+
+    if (authCubit.state is Authenticated) {
+      Navigator.pushNamedAndRemoveUntil(context, '/bottom_bar', (route) => false);
+      return;
+    }
+
+    final seenOnboarding = await SessionStorage.hasSeenOnboarding();
+    if (!mounted) return;
+
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      seenOnboarding ? '/login' : '/onboarding',
+      (route) => false,
+    );
   }
 
   @override

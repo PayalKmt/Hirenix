@@ -1,3 +1,4 @@
+import 'package:hirenix/service/session_storage.dart';
 import 'package:hirenix/utils/app_constants.dart';
 import 'package:hirenix/view/widget/custom_text.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +46,8 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
         curve: Curves.easeInOut,
       );
     } else {
-      Navigator.pushNamed(context, '/login');
+      SessionStorage.setSeenOnboarding();
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
     }
   }
 

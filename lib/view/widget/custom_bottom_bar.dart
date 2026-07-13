@@ -30,72 +30,85 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
           const ProfileScreen(),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: AppConstants.scaffoldBgColor,
-        type: BottomNavigationBarType.shifting,
-        mouseCursor: SystemMouseCursors.allScroll,
-        currentIndex: currentPage,
-        onTap: _goToTab,
-        selectedItemColor: AppConstants.primaryColor,
-        unselectedItemColor: AppConstants.textSecondaryColor,
-        selectedLabelStyle: TextStyle(
-          color: AppConstants.primaryColor,
-          fontWeight: FontWeight.w500,
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: AppConstants.appBlackColor.withValues(alpha: .06),
+              blurRadius: 20,
+              offset: const Offset(0, -4),
+            ),
+          ],
         ),
-        unselectedLabelStyle: TextStyle(
-          color: AppConstants.textSecondaryColor,
-          fontWeight: FontWeight.w500,
+        child: BottomNavigationBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          type: BottomNavigationBarType.shifting,
+          mouseCursor: SystemMouseCursors.allScroll,
+          currentIndex: currentPage,
+          onTap: _goToTab,
+          selectedItemColor: AppConstants.primaryColor,
+          unselectedItemColor: AppConstants.textSecondaryColor,
+          selectedLabelStyle: TextStyle(
+            color: AppConstants.primaryColor,
+            fontWeight: FontWeight.w500,
+          ),
+          unselectedLabelStyle: TextStyle(
+            color: AppConstants.textSecondaryColor,
+            fontWeight: FontWeight.w500,
+          ),
+          items: [
+            BottomNavigationBarItem(
+              icon: SvgPicture.asset(
+                "assets/svg/home_icon.svg",
+                colorFilter: ColorFilter.mode(
+                  currentPage == 0
+                      ? AppConstants.primaryColor
+                      : AppConstants.textSecondaryColor,
+                  BlendMode.srcIn,
+                ),
+              ),
+              label: "Home",
+            ),
+            BottomNavigationBarItem(
+              icon: SvgPicture.asset(
+                "assets/svg/upload_icon.svg",
+                colorFilter: ColorFilter.mode(
+                  currentPage == 1
+                      ? AppConstants.primaryColor
+                      : AppConstants.textSecondaryColor,
+                  BlendMode.srcIn,
+                ),
+              ),
+              label: "Upload",
+            ),
+            BottomNavigationBarItem(
+              icon: SvgPicture.asset(
+                "assets/svg/job_icon.svg",
+                colorFilter: ColorFilter.mode(
+                  currentPage == 2
+                      ? AppConstants.primaryColor
+                      : AppConstants.textSecondaryColor,
+                  BlendMode.srcIn,
+                ),
+              ),
+              label: "Jobs",
+            ),
+            BottomNavigationBarItem(
+              icon: SvgPicture.asset(
+                "assets/svg/profile_icon.svg",
+                colorFilter: ColorFilter.mode(
+                  currentPage == 3
+                      ? AppConstants.primaryColor
+                      : AppConstants.textSecondaryColor,
+                  BlendMode.srcIn,
+                ),
+              ),
+              label: "Profile",
+            ),
+          ],
         ),
-        items: [
-          BottomNavigationBarItem(
-            icon: SvgPicture.asset(
-              "assets/svg/home_icon.svg",
-              colorFilter: ColorFilter.mode(
-                currentPage == 0
-                    ? AppConstants.primaryColor
-                    : AppConstants.textSecondaryColor,
-                BlendMode.srcIn,
-              ),
-            ),
-            label: "Home",
-          ),
-          BottomNavigationBarItem(
-            icon: SvgPicture.asset(
-              "assets/svg/upload_icon.svg",
-              colorFilter: ColorFilter.mode(
-                currentPage == 1
-                    ? AppConstants.primaryColor
-                    : AppConstants.textSecondaryColor,
-                BlendMode.srcIn,
-              ),
-            ),
-            label: "Upload",
-          ),
-          BottomNavigationBarItem(
-            icon: SvgPicture.asset(
-              "assets/svg/job_icon.svg",
-              colorFilter: ColorFilter.mode(
-                currentPage == 2
-                    ? AppConstants.primaryColor
-                    : AppConstants.textSecondaryColor,
-                BlendMode.srcIn,
-              ),
-            ),
-            label: "Jobs",
-          ),
-          BottomNavigationBarItem(
-            icon: SvgPicture.asset(
-              "assets/svg/profile_icon.svg",
-              colorFilter: ColorFilter.mode(
-                currentPage == 3
-                    ? AppConstants.primaryColor
-                    : AppConstants.textSecondaryColor,
-                BlendMode.srcIn,
-              ),
-            ),
-            label: "Profile",
-          ),
-        ],
       ),
     );
   }

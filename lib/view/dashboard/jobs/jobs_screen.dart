@@ -7,6 +7,7 @@ import 'package:hirenix/cubit/jobs/jobs_cubit.dart';
 import 'package:hirenix/cubit/jobs/jobs_state.dart';
 import 'package:hirenix/model/response/job_model.dart';
 import 'package:hirenix/utils/app_constants.dart';
+import 'package:hirenix/view/widget/custom_button.dart';
 import 'package:hirenix/view/widget/custom_top_bar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -66,21 +67,44 @@ class _JobsScreenState extends State<JobsScreen> {
               children: [
                 const CustomTopBar(),
                 SizedBox(height: 20.h),
-                Text(
-                  'Job Matches',
-                  style: TextStyle(
-                    fontSize: 22.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppConstants.appBlackColor,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  'Curated openings based on your latest resume',
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    color: AppConstants.textSecondaryColor,
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(10.sp),
+                      decoration: BoxDecoration(
+                        color: AppConstants.tealAccentColor.withValues(alpha: .1),
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Icon(
+                        Icons.work_outline_rounded,
+                        color: AppConstants.tealAccentColor,
+                        size: 20.sp,
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Job Matches',
+                            style: TextStyle(
+                              fontSize: 20.sp,
+                              fontWeight: FontWeight.bold,
+                              color: AppConstants.appBlackColor,
+                            ),
+                          ),
+                          Text(
+                            'Curated openings based on your latest resume',
+                            style: TextStyle(
+                              fontSize: 12.5.sp,
+                              color: AppConstants.textSecondaryColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 SizedBox(height: 20.h),
                 Expanded(child: _body()),
@@ -124,7 +148,7 @@ class _JobsScreenState extends State<JobsScreen> {
         }
 
         return const Center(
-          child: CircularProgressIndicator(color: AppConstants.primaryColor),
+          child: CircularProgressIndicator(color: AppConstants.tealAccentColor),
         );
       },
     );
@@ -160,7 +184,7 @@ class _JobsScreenState extends State<JobsScreen> {
             );
           }
           return RefreshIndicator(
-            color: AppConstants.primaryColor,
+            color: AppConstants.tealAccentColor,
             onRefresh: () => context.read<JobsCubit>().loadJobMatches(
                   state.analysisId,
                   force: true,
@@ -175,7 +199,7 @@ class _JobsScreenState extends State<JobsScreen> {
         }
 
         return const Center(
-          child: CircularProgressIndicator(color: AppConstants.primaryColor),
+          child: CircularProgressIndicator(color: AppConstants.tealAccentColor),
         );
       },
     );
@@ -186,8 +210,8 @@ class _JobsScreenState extends State<JobsScreen> {
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppConstants.borderColor),
+        borderRadius: BorderRadius.circular(18.r),
+        boxShadow: AppConstants.softShadow(),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,30 +293,23 @@ class _JobsScreenState extends State<JobsScreen> {
               ),
             ),
           ],
-          SizedBox(height: 12.h),
-          SizedBox(
-            width: double.infinity,
-            height: 42.h,
-            child: OutlinedButton(
-              onPressed: (job.applyLink ?? '').isEmpty
-                  ? null
-                  : () => _openLink(job.applyLink!),
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: AppConstants.primaryColor.withValues(alpha: .5)),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-              ),
-              child: Text(
-                'Apply Now',
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppConstants.primaryColor,
-                ),
+          SizedBox(height: 14.h),
+          if ((job.applyLink ?? '').isNotEmpty)
+            CustomButton(
+              text: 'Apply Now',
+              height: 44.h,
+              icon: Icons.north_east_rounded,
+              onPressed: () => _openLink(job.applyLink!),
+            )
+          else
+            Text(
+              'No direct apply link available',
+              style: TextStyle(
+                fontSize: 12.sp,
+                color: AppConstants.textSecondaryColor,
+                fontStyle: FontStyle.italic,
               ),
             ),
-          ),
         ],
       ),
     );
@@ -328,10 +345,10 @@ class _JobsScreenState extends State<JobsScreen> {
             Container(
               padding: EdgeInsets.all(18.sp),
               decoration: BoxDecoration(
-                color: AppConstants.primaryColor.withValues(alpha: .08),
+                color: AppConstants.tealAccentColor.withValues(alpha: .1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppConstants.primaryColor, size: 30.sp),
+              child: Icon(icon, color: AppConstants.tealAccentColor, size: 30.sp),
             ),
             SizedBox(height: 16.h),
             Text(
@@ -358,7 +375,7 @@ class _JobsScreenState extends State<JobsScreen> {
               ElevatedButton(
                 onPressed: onAction,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppConstants.primaryColor,
+                  backgroundColor: AppConstants.tealAccentColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),

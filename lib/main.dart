@@ -34,27 +34,31 @@ class MyApp extends StatelessWidget {
       designSize: const Size(360, 960),
       minTextAdapt: true,
       splitScreenMode: true,
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider<AuthCubit>(create: (_) => AuthCubit()),
-          BlocProvider<AnalysisCubit>(create: (_) => AnalysisCubit()),
-          BlocProvider<UploadCubit>(create: (_) => UploadCubit()),
-          BlocProvider<JobsCubit>(create: (_) => JobsCubit()),
-        ],
-        child: MaterialApp(
-          title: 'Hirenix',
-          debugShowCheckedModeBanner: false,
-          theme: CustomTheme.lightTheme,
-          initialRoute: '/splash',
-          routes: {
-            '/splash': (context) => const SplashScreen(),
-            '/onboarding': (context) => const OnBoardingScreen(),
-            '/login': (context) => const LoginScreen(),
-            '/signup': (context) => const SignUpScreen(),
-            '/bottom_bar': (context) => const CustomBottomBar(),
-          },
-        ),
-      ),
+      builder: (context, child) {
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthCubit>(create: (_) => AuthCubit()),
+            BlocProvider<AnalysisCubit>(create: (_) => AnalysisCubit()),
+            BlocProvider<UploadCubit>(create: (_) => UploadCubit()),
+            BlocProvider<JobsCubit>(create: (_) => JobsCubit()),
+          ],
+          child: MaterialApp(
+            title: 'Hirenix',
+            debugShowCheckedModeBanner: false,
+            theme: CustomTheme.light,
+            darkTheme: CustomTheme.dark,
+            themeMode: ThemeMode.system,
+            initialRoute: '/splash',
+            routes: {
+              '/splash': (context) => const SplashScreen(),
+              '/onboarding': (context) => const OnBoardingScreen(),
+              '/login': (context) => const LoginScreen(),
+              '/signup': (context) => const SignUpScreen(),
+              '/bottom_bar': (context) => const CustomBottomBar(),
+            },
+          ),
+        );
+      },
     );
   }
 }

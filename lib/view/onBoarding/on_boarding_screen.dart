@@ -53,8 +53,9 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
     return Scaffold(
-      backgroundColor: AppConstants.scaffoldBgColor,
+      backgroundColor: c.background,
       body: Stack(
         children: [
           PageView.builder(
@@ -70,7 +71,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                   padding: EdgeInsets.all(20.r),
                   decoration: BoxDecoration(
                     color: Colors.grey.shade100,
-                    borderRadius: BorderRadius.circular(20.r),
+                    borderRadius: BorderRadius.circular(4.r),
                   ),
                   child: Image.asset(
                     _pages[index]['image']!,
@@ -100,14 +101,14 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                           text: _pages[_currentPage]['title']!,
                           fontSize: 22.sp,
                           fontWeight: FontWeight.w700,
-                          color: AppConstants.appBlackColor,
+                          color: c.foreground,
                         ),
                         SizedBox(height: 10.h),
                         CustomText(
                           text: _pages[_currentPage]['description']!,
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w400,
-                          color: AppConstants.appBlackColor.withValues(
+                          color: c.foreground.withValues(
                             alpha: 0.6,
                           ),
                         ),
@@ -135,7 +136,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                                 alpha: 0.3,
                               ),
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                AppConstants.primaryColor,
+                                c.primary,
                               ),
                             ),
                           ),
@@ -144,7 +145,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                             width: 48.h,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppConstants.primaryColor,
+                              color: c.primary,
                             ),
                             child: Center(
                               child: Icon(
@@ -174,7 +175,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                     style: TextStyle(
                       fontSize: 25.sp,
                       fontWeight: FontWeight.bold,
-                      color: AppConstants.primaryColor,
+                      color: c.primary,
                     ),
                   ),
                   TextSpan(
@@ -182,7 +183,7 @@ class _OnBoardingScreenState extends State<OnBoardingScreen> {
                     style: TextStyle(
                       fontSize: 25.sp,
                       fontWeight: FontWeight.bold,
-                      color: AppConstants.secondaryColor,
+                      color: c.primary,
                     ),
                   ),
                 ],

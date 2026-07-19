@@ -46,6 +46,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
     return SafeArea(
       child: Scaffold(
         body: Center(
@@ -65,7 +66,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
-                        color: AppConstants.primaryColor,
+                        color: c.primary,
                       ),
                     ),
                     TextSpan(
@@ -73,7 +74,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       style: TextStyle(
                         fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
-                        color: AppConstants.secondaryColor,
+                        color: c.primary,
                       ),
                     ),
                   ],
@@ -84,7 +85,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 text: "Build ATS-Ready Resumes with AI",
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
-                color: AppConstants.appBlackColor,
+                color: c.foreground,
               ),
             ],
           ),

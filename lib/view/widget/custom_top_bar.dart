@@ -12,6 +12,8 @@ class CustomTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -20,7 +22,7 @@ class CustomTopBar extends StatelessWidget {
           style: TextStyle(
             fontSize: 26.sp,
             fontWeight: FontWeight.bold,
-            color: AppConstants.primaryColor,
+            color: c.primary,
           ),
         ),
 
@@ -33,9 +35,7 @@ class CustomTopBar extends StatelessWidget {
               onTap: onAvatarTap,
               child: CircleAvatar(
                 radius: 24.r,
-                backgroundColor: AppConstants.primaryColor.withValues(
-                  alpha: .12,
-                ),
+                backgroundColor: c.primary.withValues(alpha: .12),
                 backgroundImage: hasPhoto
                     ? NetworkImage(user!.profilePics!)
                     : null,
@@ -44,7 +44,7 @@ class CustomTopBar extends StatelessWidget {
                     : Text(
                         _initials(user?.fullname ?? ''),
                         style: TextStyle(
-                          color: AppConstants.primaryColor,
+                          color: c.primary,
                           fontWeight: FontWeight.bold,
                           fontSize: 16.sp,
                         ),

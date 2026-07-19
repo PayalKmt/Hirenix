@@ -32,12 +32,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
     return SafeArea(
       child: Scaffold(
-        backgroundColor: AppConstants.scaffoldBgColor,
+        backgroundColor: c.background,
         body: RefreshIndicator(
           onRefresh: _onRefresh,
-          color: AppConstants.primaryColor,
+          color: c.primary,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -66,20 +67,20 @@ class _HomeScreenState extends State<HomeScreen> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _heroCard(latest: latest, isLoading: isLoading),
+                        _heroCard(latest: latest, isLoading: isLoading, c: c),
                         SizedBox(height: 24.h),
-                        _quickActions(),
+                        _quickActions(c: c),
                         SizedBox(height: 28.h),
-                        _recentActivityHeader(),
+                        _recentActivityHeader(c: c),
                         SizedBox(height: 12.h),
                         if (errorMessage != null)
-                          _errorCard(errorMessage)
+                          _errorCard(errorMessage, c: c)
                         else if (isLoading)
-                          _historyPlaceholder()
+                          _historyPlaceholder(c: c)
                         else if (analyses.isEmpty)
-                          _emptyHistory()
+                          _emptyHistory(c: c)
                         else
-                          ...analyses.take(4).map(_historyTile),
+                          ...analyses.take(4).map((a) => _historyTile(a, c: c)),
                       ],
                     );
                   },
@@ -93,20 +94,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _heroCard({required ResumeAnalysisModel? latest, required bool isLoading}) {
+  Widget _heroCard({required ResumeAnalysisModel? latest, required bool isLoading, required AppColors c}) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 22.h),
       decoration: BoxDecoration(
-        gradient: AppConstants.brandGradient,
-        borderRadius: BorderRadius.circular(24.r),
-        boxShadow: [
-          BoxShadow(
-            color: AppConstants.primaryColor.withValues(alpha: .28),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                   fontSize: 21.sp,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: c.foreground,
                 ),
               );
             },
@@ -131,24 +126,24 @@ class _HomeScreenState extends State<HomeScreen> {
             "Let's boost your career today",
             style: TextStyle(
               fontSize: 13.sp,
-              color: Colors.white.withValues(alpha: .82),
+              color: c.mutedForeground,
             ),
           ),
           SizedBox(height: 20.h),
-          Container(height: 1, color: Colors.white.withValues(alpha: .18)),
+          Container(height: 1, color: c.border),
           SizedBox(height: 18.h),
           if (isLoading)
-            _heroLoadingRow()
+            _heroLoadingRow(c: c)
           else if (latest != null)
-            _heroScoreRow(latest)
+            _heroScoreRow(latest, c: c)
           else
-            _heroEmptyRow(),
+            _heroEmptyRow(c: c),
         ],
       ),
     );
   }
 
-  Widget _heroScoreRow(ResumeAnalysisModel analysis) {
+  Widget _heroScoreRow(ResumeAnalysisModel analysis, {required AppColors c}) {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -168,15 +163,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   value: analysis.overallPercentage / 100,
                   strokeWidth: 5.w,
                   strokeCap: StrokeCap.round,
-                  backgroundColor: Colors.white.withValues(alpha: .2),
-                  valueColor: const AlwaysStoppedAnimation(Colors.white),
+                  backgroundColor: c.muted,
+                  valueColor: AlwaysStoppedAnimation(c.primary),
                 ),
                 Text(
                   '${analysis.overallPercentage}',
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: c.foreground,
                   ),
                 ),
               ],
@@ -191,7 +186,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Latest Resume Score',
                   style: TextStyle(
                     fontSize: 12.sp,
-                    color: Colors.white.withValues(alpha: .8),
+                    color: c.mutedForeground,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -203,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: c.foreground,
                   ),
                 ),
               ],
@@ -212,8 +207,8 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .18),
-              borderRadius: BorderRadius.circular(20.r),
+              color: c.primary.withValues(alpha: .1),
+              borderRadius: BorderRadius.circular(4.r),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -223,11 +218,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 11.sp,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: c.primary,
                   ),
                 ),
                 SizedBox(width: 2.w),
-                const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 14),
+                Icon(Icons.chevron_right_rounded, color: c.primary, size: 14),
               ],
             ),
           ),
@@ -236,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _heroEmptyRow() {
+  Widget _heroEmptyRow({required AppColors c}) {
     return GestureDetector(
       onTap: () => widget.onNavigateToTab(1),
       child: Row(
@@ -244,10 +239,10 @@ class _HomeScreenState extends State<HomeScreen> {
           Container(
             padding: EdgeInsets.all(10.sp),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .18),
-              borderRadius: BorderRadius.circular(12.r),
+              color: c.primary.withValues(alpha: .1),
+              borderRadius: BorderRadius.circular(4.r),
             ),
-            child: const Icon(Icons.cloud_upload_outlined, color: Colors.white, size: 20),
+            child: Icon(Icons.cloud_upload_outlined, color: c.primary, size: 20),
           ),
           SizedBox(width: 12.w),
           Expanded(
@@ -259,7 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 13.5.sp,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: c.foreground,
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -267,19 +262,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Get an ATS score in seconds',
                   style: TextStyle(
                     fontSize: 11.5.sp,
-                    color: Colors.white.withValues(alpha: .8),
+                    color: c.mutedForeground,
                   ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 14),
+          Icon(Icons.arrow_forward_ios_rounded, color: c.primary, size: 14),
         ],
       ),
     );
   }
 
-  Widget _heroLoadingRow() {
+  Widget _heroLoadingRow({required AppColors c}) {
     return Row(
       children: [
         SizedBox(
@@ -287,45 +282,41 @@ class _HomeScreenState extends State<HomeScreen> {
           height: 18.w,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            valueColor: const AlwaysStoppedAnimation(Colors.white),
-            backgroundColor: Colors.white.withValues(alpha: .2),
+            valueColor: AlwaysStoppedAnimation(c.primary),
+            backgroundColor: c.muted,
           ),
         ),
         SizedBox(width: 12.w),
         Text(
           'Loading your resume score…',
-          style: TextStyle(fontSize: 12.5.sp, color: Colors.white.withValues(alpha: .85)),
+          style: TextStyle(fontSize: 12.5.sp, color: c.mutedForeground),
         ),
       ],
     );
   }
 
-  Widget _quickActions() {
+  Widget _quickActions({required AppColors c}) {
     final actions = [
       {
         'icon': Icons.cloud_upload_outlined,
         'label': 'Upload',
         'tab': 1,
-        'color': AppConstants.primaryColor,
       },
       {
         'icon': Icons.work_outline_rounded,
         'label': 'Jobs',
         'tab': 2,
-        'color': AppConstants.tealAccentColor,
       },
       {
         'icon': Icons.person_outline_rounded,
         'label': 'Profile',
         'tab': 3,
-        'color': AppConstants.warningColor,
       },
     ];
 
     return Row(
       children: actions.map((action) {
         final isLast = action == actions.last;
-        final color = action['color'] as Color;
         return Expanded(
           child: Padding(
             padding: EdgeInsets.only(right: isLast ? 0 : 12.w),
@@ -334,19 +325,19 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Container(
                 padding: EdgeInsets.symmetric(vertical: 16.h),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18.r),
-                  boxShadow: AppConstants.softShadow(),
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(4.r),
+                  border: Border.all(color: c.border, width: 1),
                 ),
                 child: Column(
                   children: [
                     Container(
                       padding: EdgeInsets.all(11.sp),
                       decoration: BoxDecoration(
-                        color: color.withValues(alpha: .12),
-                        borderRadius: BorderRadius.circular(14.r),
+                        color: c.primary.withValues(alpha: .1),
+                        borderRadius: BorderRadius.circular(4.r),
                       ),
-                      child: Icon(action['icon'] as IconData, color: color, size: 21.sp),
+                      child: Icon(action['icon'] as IconData, color: c.primary, size: 21.sp),
                     ),
                     SizedBox(height: 8.h),
                     Text(
@@ -354,7 +345,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         fontSize: 11.5.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppConstants.textPrimaryColor,
+                        color: c.foreground,
                       ),
                     ),
                   ],
@@ -367,16 +358,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _recentActivityHeader() {
+  Widget _recentActivityHeader({required AppColors c}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          'Recent Activity',
+          'Recent Activity'.toUpperCase(),
           style: TextStyle(
             fontSize: 16.sp,
             fontWeight: FontWeight.bold,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
+            fontFamily: 'monospace',
           ),
         ),
         GestureDetector(
@@ -386,7 +378,7 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(
               fontSize: 13.sp,
               fontWeight: FontWeight.w600,
-              color: AppConstants.primaryColor,
+              color: c.primary,
             ),
           ),
         ),
@@ -394,12 +386,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _historyTile(ResumeAnalysisModel analysis) {
+  Widget _historyTile(ResumeAnalysisModel analysis, {required AppColors c}) {
     final statusColor = analysis.isCompleted
-        ? _gradeColor(analysis.overallPercentage)
+        ? _gradeColor(analysis.overallPercentage, c)
         : analysis.isFailed
-        ? AppConstants.appRedColor
-        : AppConstants.secondaryColor;
+        ? c.destructive
+        : c.primary;
 
     final statusLabel = analysis.isCompleted
         ? '${analysis.overallPercentage}% • ${analysis.overallGrade}'
@@ -427,21 +419,21 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Container(
           padding: EdgeInsets.all(12.sp),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
-            boxShadow: AppConstants.softShadow(),
+            color: c.surface,
+            borderRadius: BorderRadius.circular(4.r),
+            border: Border.all(color: c.border, width: 1),
           ),
           child: Row(
             children: [
               Container(
                 padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
-                  color: AppConstants.textSecondaryColor.withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(10.r),
+                  color: c.mutedForeground.withValues(alpha: .1),
+                  borderRadius: BorderRadius.circular(4.r),
                 ),
                 child: Icon(
                   Icons.description_outlined,
-                  color: AppConstants.primaryColor,
+                  color: c.primary,
                   size: 20.sp,
                 ),
               ),
@@ -457,7 +449,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppConstants.appBlackColor,
+                        color: c.foreground,
                       ),
                     ),
                     SizedBox(height: 3.h),
@@ -474,7 +466,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Icon(
                 Icons.chevron_right,
-                color: AppConstants.textSecondaryColor,
+                color: c.mutedForeground,
                 size: 20.sp,
               ),
             ],
@@ -484,33 +476,33 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _historyPlaceholder() {
+  Widget _historyPlaceholder({required AppColors c}) {
     return Container(
       height: 96.h,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: AppConstants.softShadow(),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border, width: 1),
       ),
-      child: const Center(
-        child: CircularProgressIndicator(color: AppConstants.primaryColor),
+      child: Center(
+        child: CircularProgressIndicator(color: c.primary),
       ),
     );
   }
 
-  Widget _errorCard(String message) {
+  Widget _errorCard(String message, {required AppColors c}) {
     return Container(
       padding: EdgeInsets.all(18.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18.r),
-        boxShadow: AppConstants.softShadow(),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border, width: 1),
       ),
       child: Column(
         children: [
           Icon(
             Icons.wifi_off_rounded,
-            color: AppConstants.textSecondaryColor,
+            color: c.mutedForeground,
             size: 28.sp,
           ),
           SizedBox(height: 10.h),
@@ -519,7 +511,7 @@ class _HomeScreenState extends State<HomeScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13.sp,
-              color: AppConstants.textSecondaryColor,
+              color: c.mutedForeground,
             ),
           ),
           SizedBox(height: 10.h),
@@ -532,28 +524,28 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _emptyHistory() {
+  Widget _emptyHistory({required AppColors c}) {
     return Container(
       padding: EdgeInsets.all(20.sp),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: AppConstants.softShadow(),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border, width: 1),
       ),
       child: Text(
         'No resumes analyzed yet',
         style: TextStyle(
           fontSize: 13.sp,
-          color: AppConstants.textSecondaryColor,
+          color: c.mutedForeground,
         ),
       ),
     );
   }
 
-  Color _gradeColor(int percentage) {
-    if (percentage >= 80) return AppConstants.successColor;
-    if (percentage >= 50) return AppConstants.primaryColor;
-    return AppConstants.appRedColor;
+  Color _gradeColor(int percentage, AppColors c) {
+    if (percentage >= 80) return AppConstants.success;
+    if (percentage >= 50) return c.primary;
+    return c.destructive;
   }
 }

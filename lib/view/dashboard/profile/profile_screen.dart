@@ -33,6 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
     return SafeArea(
       child: Scaffold(
         body: BlocBuilder<AuthCubit, AuthState>(
@@ -40,7 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             final user = authState is Authenticated ? authState.user : null;
             return RefreshIndicator(
               onRefresh: _onRefresh,
-              color: AppConstants.primaryColor,
+              color: c.primary,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -58,7 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
-                        color: AppConstants.appBlackColor,
+                        color: c.foreground,
                       ),
                     ),
                     SizedBox(height: 12.h),
@@ -77,6 +78,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _brandHeader() {
+    final c = AppTheme.of(context);
     return Row(
       children: [
         RichText(
@@ -87,7 +89,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: TextStyle(
                   fontSize: 22.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppConstants.primaryColor,
+                  color: c.primary,
                 ),
               ),
               TextSpan(
@@ -95,7 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: TextStyle(
                   fontSize: 22.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppConstants.secondaryColor,
+                  color: c.primary,
                 ),
               ),
             ],
@@ -105,15 +107,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Container(
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
           decoration: BoxDecoration(
-            gradient: AppConstants.brandGradient,
-            borderRadius: BorderRadius.circular(20.r),
+            color: c.primary,
+            borderRadius: BorderRadius.circular(4.r),
           ),
           child: Text(
             'PRO',
             style: TextStyle(
               fontSize: 10.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: c.primaryForeground,
               letterSpacing: 1.2,
             ),
           ),
@@ -123,20 +125,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _profileHeader(UserModel? user) {
+    final c = AppTheme.of(context);
     final hasPhoto = (user?.profilePics ?? '').isNotEmpty;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 22.h),
       decoration: BoxDecoration(
-        gradient: AppConstants.brandGradient,
-        borderRadius: BorderRadius.circular(24.r),
-        boxShadow: [
-          BoxShadow(
-            color: AppConstants.primaryColor.withValues(alpha: .28),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border, width: 1),
       ),
       child: Row(
         children: [
@@ -144,18 +141,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: EdgeInsets.all(3.sp),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: .5), width: 2),
+              border: Border.all(color: c.border, width: 2),
             ),
             child: CircleAvatar(
               radius: 30.r,
-              backgroundColor: Colors.white.withValues(alpha: .18),
+              backgroundColor: c.muted,
               backgroundImage: hasPhoto ? NetworkImage(user!.profilePics!) : null,
               child: hasPhoto
                   ? null
                   : Text(
                       _initials(user?.fullname ?? ''),
                       style: TextStyle(
-                        color: Colors.white,
+                        color: c.foreground,
                         fontWeight: FontWeight.bold,
                         fontSize: 20.sp,
                       ),
@@ -174,7 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(
                     fontSize: 17.sp,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: c.foreground,
                   ),
                 ),
                 SizedBox(height: 4.h),
@@ -184,22 +181,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13.sp,
-                    color: Colors.white.withValues(alpha: .82),
+                    color: c.mutedForeground,
                   ),
                 ),
                 SizedBox(height: 10.h),
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .18),
-                    borderRadius: BorderRadius.circular(20.r),
+                    color: c.muted,
+                    borderRadius: BorderRadius.circular(4.r),
                   ),
                   child: Text(
                     _providerLabel(user?.provider),
                     style: TextStyle(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: c.mutedForeground,
                     ),
                   ),
                 ),
@@ -249,12 +246,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _statCard({required IconData icon, required String label, required String value}) {
+    final c = AppTheme.of(context);
     return Container(
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: AppConstants.softShadow(),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,10 +260,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Container(
             padding: EdgeInsets.all(8.sp),
             decoration: BoxDecoration(
-              color: AppConstants.primaryColor.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(10.r),
+              color: c.primary.withValues(alpha: .1),
+              borderRadius: BorderRadius.circular(4.r),
             ),
-            child: Icon(icon, color: AppConstants.primaryColor, size: 18.sp),
+            child: Icon(icon, color: c.primary, size: 18.sp),
           ),
           SizedBox(height: 8.h),
           Text(
@@ -273,13 +271,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: TextStyle(
               fontSize: 18.sp,
               fontWeight: FontWeight.bold,
-              color: AppConstants.appBlackColor,
+              color: c.foreground,
             ),
           ),
           SizedBox(height: 2.h),
           Text(
             label,
-            style: TextStyle(fontSize: 11.sp, color: AppConstants.textSecondaryColor),
+            style: TextStyle(fontSize: 11.sp, color: c.mutedForeground),
           ),
         ],
       ),
@@ -294,19 +292,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
           current is AnalysisInitial ||
           current is AnalysisHistoryError,
       builder: (context, state) {
+        final c = AppTheme.of(context);
         if (state is AnalysisHistoryError) {
           return Container(
             padding: EdgeInsets.all(16.sp),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16.r),
-              boxShadow: AppConstants.softShadow(),
+              color: c.surface,
+              borderRadius: BorderRadius.circular(4.r),
+              border: Border.all(color: c.border, width: 1),
             ),
             child: Column(
               children: [
                 Text(
                   state.message,
-                  style: TextStyle(fontSize: 13.sp, color: AppConstants.textSecondaryColor),
+                  style: TextStyle(fontSize: 13.sp, color: c.mutedForeground),
                 ),
                 SizedBox(height: 8.h),
                 TextButton(
@@ -324,13 +323,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: EdgeInsets.all(20.sp),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16.r),
-                boxShadow: AppConstants.softShadow(),
+                color: c.surface,
+                borderRadius: BorderRadius.circular(4.r),
+                border: Border.all(color: c.border, width: 1),
               ),
               child: Text(
                 'No resumes analyzed yet',
-                style: TextStyle(fontSize: 13.sp, color: AppConstants.textSecondaryColor),
+                style: TextStyle(fontSize: 13.sp, color: c.mutedForeground),
               ),
             );
           }
@@ -339,10 +338,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           );
         }
 
-        return const Center(
+        return Center(
           child: Padding(
-            padding: EdgeInsets.all(20),
-            child: CircularProgressIndicator(color: AppConstants.primaryColor),
+            padding: const EdgeInsets.all(20),
+            child: CircularProgressIndicator(color: c.primary),
           ),
         );
       },
@@ -350,11 +349,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _historyTile(ResumeAnalysisModel analysis) {
+    final c = AppTheme.of(context);
     final statusColor = analysis.isCompleted
-        ? _gradeColor(analysis.overallPercentage)
+        ? AppConstants.gradeColor(analysis.overallPercentage)
         : analysis.isFailed
-            ? AppConstants.appRedColor
-            : AppConstants.secondaryColor;
+            ? c.destructive
+            : c.primary;
 
     return Padding(
       padding: EdgeInsets.only(bottom: 10.h),
@@ -370,21 +370,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Container(
           padding: EdgeInsets.all(12.sp),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16.r),
-            boxShadow: AppConstants.softShadow(),
+            color: c.surface,
+            borderRadius: BorderRadius.circular(4.r),
+            border: Border.all(color: c.border, width: 1),
           ),
           child: Row(
             children: [
               Container(
                 padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
-                  color: AppConstants.textSecondaryColor.withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(10.r),
+                  color: c.primary.withValues(alpha: .1),
+                  borderRadius: BorderRadius.circular(4.r),
                 ),
                 child: Icon(
                   Icons.description_outlined,
-                  color: AppConstants.primaryColor,
+                  color: c.primary,
                   size: 20.sp,
                 ),
               ),
@@ -400,7 +400,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppConstants.appBlackColor,
+                        color: c.foreground,
                       ),
                     ),
                     SizedBox(height: 3.h),
@@ -416,7 +416,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               if (analysis.isCompleted)
-                Icon(Icons.chevron_right, color: AppConstants.textSecondaryColor, size: 20.sp),
+                Icon(Icons.chevron_right, color: c.mutedForeground, size: 20.sp),
             ],
           ),
         ),
@@ -425,25 +425,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _logoutButton() {
+    final c = AppTheme.of(context);
     return SizedBox(
       width: double.infinity,
       height: 50.h,
       child: OutlinedButton(
         onPressed: () => _confirmLogout(context),
         style: OutlinedButton.styleFrom(
-          side: BorderSide(color: AppConstants.appRedColor.withValues(alpha: .4)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+          side: BorderSide(color: c.destructive),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.logout_rounded, color: AppConstants.appRedColor, size: 18.sp),
+            Icon(Icons.logout_rounded, color: c.destructive, size: 18.sp),
             SizedBox(width: 8.w),
             CustomText(
               text: 'Log Out',
               fontSize: 15.sp,
               fontWeight: FontWeight.w700,
-              color: AppConstants.appRedColor,
+              color: c.destructive,
             ),
           ],
         ),
@@ -452,6 +453,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
+    final c = AppTheme.of(context);
     final authCubit = context.read<AuthCubit>();
     final analysisCubit = context.read<AnalysisCubit>();
     final uploadCubit = context.read<UploadCubit>();
@@ -459,7 +461,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
         title: const Text('Log Out'),
         content: const Text('Are you sure you want to log out?'),
         actions: [
@@ -469,7 +471,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Log Out', style: TextStyle(color: AppConstants.appRedColor)),
+            child: Text('Log Out', style: TextStyle(color: c.destructive)),
           ),
         ],
       ),
@@ -502,11 +504,5 @@ class _ProfileScreenState extends State<ProfileScreen> {
       default:
         return 'EMAIL ACCOUNT';
     }
-  }
-
-  Color _gradeColor(int percentage) {
-    if (percentage >= 80) return AppConstants.successColor;
-    if (percentage >= 50) return AppConstants.primaryColor;
-    return AppConstants.appRedColor;
   }
 }

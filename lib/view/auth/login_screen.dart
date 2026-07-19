@@ -15,6 +15,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  AppColors get c => AppTheme.of(context);
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
@@ -43,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
-                backgroundColor: AppConstants.appRedColor,
+                backgroundColor: c.destructive,
               ),
             );
             context.read<AuthCubit>().reset();
@@ -92,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
           style: TextStyle(
             fontSize: 32.sp,
             fontWeight: FontWeight.w800,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
             height: 1.2,
           ),
         ),
@@ -101,7 +102,7 @@ class _LoginScreenState extends State<LoginScreen> {
           'Sign in to continue your career journey',
           style: TextStyle(
             fontSize: 14.sp,
-            color: AppConstants.textSecondaryColor,
+            color: c.mutedForeground,
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -118,7 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
           ),
         ),
         SizedBox(height: 8.h),
@@ -147,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
           ),
         ),
         SizedBox(height: 8.h),
@@ -163,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
             suffixIcon: IconButton(
               icon: Icon(
                 _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                color: AppConstants.textSecondaryColor,
+                color: c.mutedForeground,
                 size: 20.sp,
               ),
               onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
@@ -179,27 +180,27 @@ class _LoginScreenState extends State<LoginScreen> {
       hintText: hint,
       hintStyle: TextStyle(
         fontSize: 14.sp,
-        color: AppConstants.textSecondaryColor.withValues(alpha: 0.7),
+        color: c.mutedForeground.withValues(alpha: 0.7),
       ),
-      prefixIcon: Icon(icon, size: 20.sp, color: AppConstants.textSecondaryColor),
+      prefixIcon: Icon(icon, size: 20.sp, color: c.mutedForeground),
       filled: true,
-      fillColor: AppConstants.surfaceColor,
+      fillColor: c.surface,
       contentPadding: EdgeInsets.symmetric(vertical: 16.h),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(color: AppConstants.borderColor),
+        borderRadius: BorderRadius.circular(4.r),
+        borderSide: BorderSide(color: c.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(color: AppConstants.borderColor),
+        borderRadius: BorderRadius.circular(4.r),
+        borderSide: BorderSide(color: c.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(color: AppConstants.primaryColor, width: 1.5),
+        borderRadius: BorderRadius.circular(4.r),
+        borderSide: BorderSide(color: c.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(color: AppConstants.appRedColor),
+        borderRadius: BorderRadius.circular(4.r),
+        borderSide: BorderSide(color: c.destructive),
       ),
     );
   }
@@ -217,7 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Checkbox(
                 value: _rememberMe,
                 onChanged: (v) => setState(() => _rememberMe = v ?? false),
-                activeColor: AppConstants.primaryColor,
+                activeColor: c.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(4.r),
                 ),
@@ -228,7 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
               'Remember me',
               style: TextStyle(
                 fontSize: 13.sp,
-                color: AppConstants.textSecondaryColor,
+                color: c.mutedForeground,
               ),
             ),
           ],
@@ -240,7 +241,7 @@ class _LoginScreenState extends State<LoginScreen> {
             style: TextStyle(
               fontSize: 13.sp,
               fontWeight: FontWeight.w600,
-              color: AppConstants.primaryColor,
+              color: c.primary,
             ),
           ),
         ),
@@ -267,21 +268,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           );
                     }
                   },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppConstants.primaryColor,
-              disabledBackgroundColor: AppConstants.primaryColor.withValues(alpha: 0.6),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14.r),
-              ),
-            ),
             child: loading
                 ? SizedBox(
                     height: 22.h,
                     width: 22.h,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: Colors.white,
                     ),
                   )
                 : Text(
@@ -289,7 +281,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
                     ),
                   ),
           ),
@@ -301,18 +292,18 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _buildDivider() {
     return Row(
       children: [
-        Expanded(child: Divider(color: AppConstants.dividerColor)),
+        Expanded(child: Divider(color: c.border)),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           child: Text(
             'or continue with',
             style: TextStyle(
               fontSize: 12.sp,
-              color: AppConstants.textSecondaryColor,
+              color: c.mutedForeground,
             ),
           ),
         ),
-        Expanded(child: Divider(color: AppConstants.dividerColor)),
+        Expanded(child: Divider(color: c.border)),
       ],
     );
   }
@@ -345,7 +336,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.toString()),
-            backgroundColor: AppConstants.appRedColor,
+            backgroundColor: c.destructive,
           ),
         );
       }
@@ -364,9 +355,9 @@ class _LoginScreenState extends State<LoginScreen> {
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
-          side: BorderSide(color: AppConstants.borderColor),
+          side: BorderSide(color: c.border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: BorderRadius.circular(4.r),
           ),
         ),
         child: Row(
@@ -379,7 +370,7 @@ class _LoginScreenState extends State<LoginScreen> {
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
-                color: AppConstants.appBlackColor,
+                color: c.foreground,
               ),
             ),
           ],
@@ -396,7 +387,7 @@ class _LoginScreenState extends State<LoginScreen> {
           "Don't have an account? ",
           style: TextStyle(
             fontSize: 13.sp,
-            color: AppConstants.textSecondaryColor,
+            color: c.mutedForeground,
           ),
         ),
         GestureDetector(
@@ -409,7 +400,7 @@ class _LoginScreenState extends State<LoginScreen> {
             style: TextStyle(
               fontSize: 13.sp,
               fontWeight: FontWeight.w700,
-              color: AppConstants.primaryColor,
+              color: c.primary,
             ),
           ),
         ),

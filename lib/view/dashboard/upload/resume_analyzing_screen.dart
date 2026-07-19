@@ -39,6 +39,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
     return SafeArea(
       child: Scaffold(
         body: BlocListener<UploadCubit, UploadState>(
@@ -56,9 +57,9 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
           child: BlocBuilder<UploadCubit, UploadState>(
             builder: (context, state) {
               if (state is UploadFailed) {
-                return _failedView(state);
+                return _failedView(c, state);
               }
-              return _progressView(state);
+              return _progressView(c, state);
             },
           ),
         ),
@@ -66,7 +67,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
     );
   }
 
-  Widget _progressView(UploadState state) {
+  Widget _progressView(AppColors c, UploadState state) {
     final isUploading = state is UploadInProgress;
     final uploadProgress = isUploading ? state.progress : 1.0;
 
@@ -76,28 +77,26 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
         children: [
           const CustomTopBar(),
           SizedBox(height: 50.h),
-          _processingCard(),
+          _processingCard(c),
           const Spacer(),
-          _analyzingAnimation(),
+          _analyzingAnimation(c),
           SizedBox(height: 60.h),
-          _titleSection(isUploading),
+          _titleSection(c, isUploading),
           SizedBox(height: 60.h),
-          _progressSection(isUploading, uploadProgress),
+          _progressSection(c, isUploading, uploadProgress),
           SizedBox(height: 90.h),
         ],
       ),
     );
   }
 
-  Widget _processingCard() {
+  Widget _processingCard(AppColors c) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: AppConstants.scaffoldBgColor,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(
-          color: AppConstants.textSecondaryColor.withValues(alpha: .15),
-        ),
+        color: c.background,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -105,12 +104,12 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
           Container(
             padding: EdgeInsets.all(10.sp),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F1FF),
-              borderRadius: BorderRadius.circular(10.r),
+              color: c.muted.withValues(alpha: .5),
+              borderRadius: BorderRadius.circular(4.r),
             ),
             child: Icon(
               Icons.description_outlined,
-              color: AppConstants.primaryColor,
+              color: c.primary,
               size: 22.sp,
             ),
           ),
@@ -122,7 +121,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
             children: [
               Text(
                 "Processing",
-                style: TextStyle(fontSize: 14.sp, color: Colors.grey),
+                style: TextStyle(fontSize: 14.sp, color: c.mutedForeground),
               ),
 
               SizedBox(height: 2.h),
@@ -138,7 +137,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
     );
   }
 
-  Widget _analyzingAnimation() {
+  Widget _analyzingAnimation(AppColors c) {
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
@@ -150,7 +149,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: AppConstants.secondaryColor.withValues(alpha: .15),
+                color: c.primary.withValues(alpha: .15),
                 width: 1.5,
               ),
             ),
@@ -161,7 +160,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: AppConstants.secondaryColor.withValues(alpha: .08),
+                    color: c.primary.withValues(alpha: .08),
                   ),
                 ),
                 child: Center(
@@ -169,20 +168,18 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
                     height: 62.h,
                     width: 62.w,
                     decoration: BoxDecoration(
-                      color: AppConstants.secondaryColor,
-                      borderRadius: BorderRadius.circular(20.r),
+                      color: c.primary,
+                      borderRadius: BorderRadius.circular(4.r),
                       boxShadow: [
                         BoxShadow(
-                          color: AppConstants.secondaryColor.withValues(
-                            alpha: .3,
-                          ),
+                          color: c.primary.withValues(alpha: .3),
                           blurRadius: 20,
                         ),
                       ],
                     ),
                     child: Icon(
                       Icons.auto_awesome,
-                      color: AppConstants.scaffoldBgColor,
+                      color: c.background,
                       size: 28.sp,
                     ),
                   ),
@@ -195,7 +192,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
     );
   }
 
-  Widget _titleSection(bool isUploading) {
+  Widget _titleSection(AppColors c, bool isUploading) {
     return Column(
       children: [
         Text(
@@ -203,7 +200,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
           style: TextStyle(
             fontSize: 24.sp,
             fontWeight: FontWeight.bold,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
           ),
         ),
 
@@ -217,14 +214,14 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
           style: TextStyle(
             fontSize: 14.sp,
             height: 1.5,
-            color: AppConstants.textSecondaryColor,
+            color: c.mutedForeground,
           ),
         ),
       ],
     );
   }
 
-  Widget _progressSection(bool isUploading, double progress) {
+  Widget _progressSection(AppColors c, bool isUploading, double progress) {
     final steps = isUploading
         ? ["Uploading"]
         : ["Structure", "Keywords", "Strategy"];
@@ -233,15 +230,12 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
       padding: EdgeInsets.symmetric(horizontal: 8.h),
       child: Column(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20.r),
+          ClipRect(
             child: LinearProgressIndicator(
               value: isUploading ? progress : null,
-              minHeight: 7.h,
-              backgroundColor: AppConstants.scaffoldBgColor,
-              valueColor: const AlwaysStoppedAnimation(
-                AppConstants.secondaryColor,
-              ),
+              minHeight: 4.h,
+              backgroundColor: c.background,
+              valueColor: AlwaysStoppedAnimation(c.primary),
             ),
           ),
 
@@ -253,7 +247,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
-                color: AppConstants.secondaryColor,
+                color: c.primary,
               ),
             )
           else
@@ -266,7 +260,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
                       style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
-                        color: AppConstants.secondaryColor,
+                        color: c.primary,
                       ),
                     ),
                   )
@@ -277,7 +271,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
     );
   }
 
-  Widget _failedView(UploadFailed state) {
+  Widget _failedView(AppColors c, UploadFailed state) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       child: Column(
@@ -287,12 +281,12 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
           Container(
             padding: EdgeInsets.all(20.sp),
             decoration: BoxDecoration(
-              color: AppConstants.appRedColor.withValues(alpha: .08),
+              color: c.destructive.withValues(alpha: .08),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.error_outline_rounded,
-              color: AppConstants.appRedColor,
+              color: c.destructive,
               size: 40.sp,
             ),
           ),
@@ -302,7 +296,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
             style: TextStyle(
               fontSize: 22.sp,
               fontWeight: FontWeight.bold,
-              color: AppConstants.appBlackColor,
+              color: c.foreground,
             ),
           ),
           SizedBox(height: 10.h),
@@ -311,7 +305,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14.sp,
-              color: AppConstants.textSecondaryColor,
+              color: c.mutedForeground,
               height: 1.5,
             ),
           ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hirenix/utils/app_constants.dart';
-import 'package:hirenix/view/widget/custom_text.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;
@@ -23,6 +23,9 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
+    final mono = GoogleFonts.jetBrainsMono().fontFamily;
+
     if (isOutlined) {
       return SizedBox(
         height: height ?? 52.h,
@@ -31,11 +34,11 @@ class CustomButton extends StatelessWidget {
           onPressed: onPressed,
           style: OutlinedButton.styleFrom(
             side: BorderSide(
-              color: AppConstants.primaryColor.withValues(alpha: .5),
-              width: 1.5,
+              color: c.primary,
+              width: 1,
             ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14.r),
+              borderRadius: BorderRadius.circular(4.r),
             ),
             padding: EdgeInsets.symmetric(horizontal: 16.w),
           ),
@@ -43,14 +46,17 @@ class CustomButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 20.sp, color: AppConstants.primaryColor),
+                Icon(icon, size: 20.sp, color: c.primary),
                 SizedBox(width: 10.w),
               ],
-              CustomText(
-                text: text,
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w600,
-                color: AppConstants.primaryColor,
+              Text(
+                text.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
+                  color: c.primary,
+                  fontFamily: mono,
+                ),
               ),
             ],
           ),
@@ -66,38 +72,31 @@ class CustomButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           elevation: 0,
           padding: EdgeInsets.zero,
-          backgroundColor: Colors.transparent,
+          backgroundColor: c.primary,
           shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: BorderRadius.circular(4.r),
           ),
         ),
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14.r),
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [AppConstants.primaryColor, AppConstants.secondaryColor],
-            ),
-          ),
-          child: Container(
-            alignment: Alignment.center,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 20.sp, color: Colors.white),
-                  SizedBox(width: 10.w),
-                ],
-                CustomText(
-                  text: text,
+        child: Container(
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 20.sp, color: c.primaryForeground),
+                SizedBox(width: 10.w),
+              ],
+              Text(
+                text.toUpperCase(),
+                style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: c.primaryForeground,
+                  fontFamily: mono,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

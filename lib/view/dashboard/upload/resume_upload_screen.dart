@@ -34,6 +34,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
     return SafeArea(
       child: Scaffold(
         body: SingleChildScrollView(
@@ -43,23 +44,23 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
               children: [
                 const CustomTopBar(),
                 SizedBox(height: 40.h),
-                _headerSection(),
+                _headerSection(c),
                 SizedBox(height: 40.h),
-                _uploadSection(),
+                _uploadSection(c),
                 SizedBox(height: 30.h),
                 selectedFile != null
                     ? Column(
                         children: [
-                          _uploadedResumeCard(),
+                          _uploadedResumeCard(c),
                           SizedBox(height: 24.h),
-                          _experienceLevelSelector(),
+                          _experienceLevelSelector(c),
                           SizedBox(height: 30.h),
                         ],
                       )
                     : SizedBox.shrink(),
                 _bottomButtons(),
                 SizedBox(height: 40.h),
-                _proTipCard(),
+                _proTipCard(c),
               ],
             ),
           ),
@@ -68,7 +69,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     );
   }
 
-  Widget _headerSection() {
+  Widget _headerSection(AppColors c) {
     return Center(
       child: Column(
         children: [
@@ -78,7 +79,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
             style: TextStyle(
               fontSize: 28.sp,
               fontWeight: FontWeight.bold,
-              color: AppConstants.textPrimaryColor,
+              color: c.foreground,
             ),
           ),
 
@@ -90,7 +91,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
             style: TextStyle(
               fontSize: 14.sp,
               height: 1.5,
-              color: AppConstants.textSecondaryColor,
+              color: c.mutedForeground,
             ),
           ),
         ],
@@ -98,7 +99,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     );
   }
 
-  Widget _uploadSection() {
+  Widget _uploadSection(AppColors c) {
     return GestureDetector(
       onTap: pickFile,
       child: DottedBorder(
@@ -106,8 +107,8 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
           dashPattern: [6, 4],
           strokeWidth: 1,
           padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 40.w),
-          color: AppConstants.textSecondaryColor.withValues(alpha: .5),
-          radius: Radius.circular(12.r),
+          color: c.border,
+          radius: Radius.circular(4.r),
         ),
         child: Stack(
           children: [
@@ -115,7 +116,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
               child: Icon(
                 Icons.upload_file_outlined,
                 size: 160.sp,
-                color: AppConstants.textSecondaryColor.withValues(alpha: .035),
+                color: c.mutedForeground.withValues(alpha: .035),
               ),
             ),
             Column(
@@ -124,12 +125,12 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                   height: 80.h,
                   width: 80.h,
                   decoration: BoxDecoration(
-                    color: AppConstants.primaryColor.withValues(alpha: .05),
-                    borderRadius: BorderRadius.circular(60.r),
+                    color: c.primary.withValues(alpha: .05),
+                    borderRadius: BorderRadius.circular(4.r),
                   ),
                   child: Icon(
                     Icons.cloud_upload_outlined,
-                    color: AppConstants.primaryColor,
+                    color: c.primary,
                     size: 34.sp,
                   ),
                 ),
@@ -143,7 +144,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w600,
                     height: 1.5,
-                    color: AppConstants.textPrimaryColor,
+                    color: c.foreground,
                   ),
                 ),
 
@@ -155,7 +156,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                     fontSize: 12.sp,
                     letterSpacing: 1,
                     fontWeight: FontWeight.w600,
-                    color: AppConstants.textSecondaryColor.withValues(
+                    color: c.mutedForeground.withValues(
                       alpha: .8,
                     ),
                   ),
@@ -168,34 +169,25 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     );
   }
 
-  Widget _uploadedResumeCard() {
+  Widget _uploadedResumeCard(AppColors c) {
     return Container(
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
-        color: AppConstants.scaffoldBgColor,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: AppConstants.textSecondaryColor.withValues(alpha: .2),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppConstants.appBlackColor.withValues(alpha: .15),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: c.background,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border),
       ),
       child: Row(
         children: [
           Container(
             padding: EdgeInsets.all(8.sp),
             decoration: BoxDecoration(
-              color: AppConstants.textSecondaryColor.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(10.r),
+              color: c.mutedForeground.withValues(alpha: .1),
+              borderRadius: BorderRadius.circular(4.r),
             ),
             child: Icon(
               Icons.description_outlined,
-              color: AppConstants.primaryColor,
+              color: c.primary,
               size: 22.sp,
             ),
           ),
@@ -223,7 +215,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppConstants.successColor,
+                    color: AppConstants.success,
                   ),
                 ),
               ],
@@ -241,7 +233,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
               text: "REMOVE",
               fontSize: 11.sp,
               fontWeight: FontWeight.bold,
-              color: AppConstants.appRedColor,
+              color: c.destructive,
             ),
           ),
         ],
@@ -249,7 +241,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     );
   }
 
-  Widget _experienceLevelSelector() {
+  Widget _experienceLevelSelector(AppColors c) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -258,7 +250,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
           ),
         ),
         SizedBox(height: 10.h),
@@ -276,13 +268,10 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppConstants.primaryColor.withValues(alpha: .1)
+                          ? c.primary.withValues(alpha: .1)
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10.r),
                       border: Border.all(
-                        color: isSelected
-                            ? AppConstants.primaryColor
-                            : AppConstants.borderColor,
+                        color: isSelected ? c.primary : c.border,
                       ),
                     ),
                     child: Text(
@@ -290,9 +279,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                       style: TextStyle(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w600,
-                        color: isSelected
-                            ? AppConstants.primaryColor
-                            : AppConstants.textSecondaryColor,
+                        color: isSelected ? c.primary : c.mutedForeground,
                       ),
                     ),
                   ),
@@ -351,15 +338,13 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
     );
   }
 
-  Widget _proTipCard() {
+  Widget _proTipCard(AppColors c) {
     return Container(
       padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
-        color: AppConstants.scaffoldBgColor,
-        borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: AppConstants.textSecondaryColor.withValues(alpha: .1),
-        ),
+        color: c.background,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,8 +352,8 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
           Container(
             padding: EdgeInsets.all(10.sp),
             decoration: BoxDecoration(
-              color: AppConstants.textSecondaryColor.withValues(alpha: .05),
-              borderRadius: BorderRadius.circular(12.r),
+              color: c.mutedForeground.withValues(alpha: .05),
+              borderRadius: BorderRadius.circular(4.r),
             ),
             child: SvgPicture.asset(
               "assets/svg/pro_tip.svg",
@@ -388,7 +373,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.bold,
-                      color: AppConstants.secondaryColor,
+                      color: c.primary,
                     ),
                   ),
                   TextSpan(
@@ -397,9 +382,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                     style: TextStyle(
                       fontSize: 12.sp,
                       height: 1.5,
-                      color: AppConstants.textSecondaryColor.withValues(
-                        alpha: .9,
-                      ),
+                      color: c.mutedForeground.withValues(alpha: .9),
                     ),
                   ),
                 ],

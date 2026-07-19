@@ -48,6 +48,7 @@ class _JobsScreenState extends State<JobsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
     return SafeArea(
       child: Scaffold(
         body: MultiBlocListener(
@@ -72,12 +73,12 @@ class _JobsScreenState extends State<JobsScreen> {
                     Container(
                       padding: EdgeInsets.all(10.sp),
                       decoration: BoxDecoration(
-                        color: AppConstants.tealAccentColor.withValues(alpha: .1),
-                        borderRadius: BorderRadius.circular(12.r),
+                        color: c.primary.withValues(alpha: .1),
+                        borderRadius: BorderRadius.circular(4.r),
                       ),
                       child: Icon(
                         Icons.work_outline_rounded,
-                        color: AppConstants.tealAccentColor,
+                        color: c.primary,
                         size: 20.sp,
                       ),
                     ),
@@ -91,14 +92,14 @@ class _JobsScreenState extends State<JobsScreen> {
                             style: TextStyle(
                               fontSize: 20.sp,
                               fontWeight: FontWeight.bold,
-                              color: AppConstants.appBlackColor,
+                              color: c.foreground,
                             ),
                           ),
                           Text(
                             'Curated openings based on your latest resume',
                             style: TextStyle(
                               fontSize: 12.5.sp,
-                              color: AppConstants.textSecondaryColor,
+                              color: c.mutedForeground,
                             ),
                           ),
                         ],
@@ -124,6 +125,7 @@ class _JobsScreenState extends State<JobsScreen> {
           current is AnalysisHistoryError ||
           current is AnalysisInitial,
       builder: (context, analysisState) {
+        final c = AppTheme.of(context);
         if (analysisState is AnalysisHistoryError) {
           return _messageCard(
             icon: Icons.wifi_off_rounded,
@@ -147,8 +149,8 @@ class _JobsScreenState extends State<JobsScreen> {
           return _jobsList();
         }
 
-        return const Center(
-          child: CircularProgressIndicator(color: AppConstants.tealAccentColor),
+        return Center(
+          child: CircularProgressIndicator(color: c.primary),
         );
       },
     );
@@ -157,6 +159,7 @@ class _JobsScreenState extends State<JobsScreen> {
   Widget _jobsList() {
     return BlocBuilder<JobsCubit, JobsState>(
       builder: (context, state) {
+        final c = AppTheme.of(context);
         if (state is JobsError) {
           return _messageCard(
             icon: Icons.error_outline_rounded,
@@ -184,7 +187,7 @@ class _JobsScreenState extends State<JobsScreen> {
             );
           }
           return RefreshIndicator(
-            color: AppConstants.tealAccentColor,
+            color: c.primary,
             onRefresh: () => context.read<JobsCubit>().loadJobMatches(
                   state.analysisId,
                   force: true,
@@ -198,20 +201,21 @@ class _JobsScreenState extends State<JobsScreen> {
           );
         }
 
-        return const Center(
-          child: CircularProgressIndicator(color: AppConstants.tealAccentColor),
+        return Center(
+          child: CircularProgressIndicator(color: c.primary),
         );
       },
     );
   }
 
   Widget _jobCard(JobModel job) {
+    final c = AppTheme.of(context);
     return Container(
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18.r),
-        boxShadow: AppConstants.softShadow(),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,8 +227,8 @@ class _JobsScreenState extends State<JobsScreen> {
                 height: 44.h,
                 width: 44.h,
                 decoration: BoxDecoration(
-                  color: AppConstants.textSecondaryColor.withValues(alpha: .08),
-                  borderRadius: BorderRadius.circular(12.r),
+                  color: c.mutedForeground.withValues(alpha: .08),
+                  borderRadius: BorderRadius.circular(4.r),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: (job.companyLogo ?? '').isNotEmpty
@@ -233,13 +237,13 @@ class _JobsScreenState extends State<JobsScreen> {
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => Icon(
                           Icons.apartment_rounded,
-                          color: AppConstants.primaryColor,
+                          color: c.primary,
                           size: 20.sp,
                         ),
                       )
                     : Icon(
                         Icons.apartment_rounded,
-                        color: AppConstants.primaryColor,
+                        color: c.primary,
                         size: 20.sp,
                       ),
               ),
@@ -253,7 +257,7 @@ class _JobsScreenState extends State<JobsScreen> {
                       style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.bold,
-                        color: AppConstants.appBlackColor,
+                        color: c.foreground,
                       ),
                     ),
                     SizedBox(height: 3.h),
@@ -261,7 +265,7 @@ class _JobsScreenState extends State<JobsScreen> {
                       job.company,
                       style: TextStyle(
                         fontSize: 13.sp,
-                        color: AppConstants.textSecondaryColor,
+                        color: c.mutedForeground,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -275,11 +279,11 @@ class _JobsScreenState extends State<JobsScreen> {
             spacing: 8.w,
             runSpacing: 8.h,
             children: [
-              if (job.isRemote) _tag('Remote', AppConstants.successColor),
+              if (job.isRemote) _tag('Remote'),
               if ((job.employmentType ?? '').isNotEmpty)
-                _tag(job.employmentType!, AppConstants.secondaryColor),
+                _tag(job.employmentType!),
               if ((job.location ?? '').isNotEmpty)
-                _tag(job.location!, AppConstants.primaryColor),
+                _tag(job.location!),
             ],
           ),
           if ((job.salary ?? '').isNotEmpty) ...[
@@ -289,7 +293,7 @@ class _JobsScreenState extends State<JobsScreen> {
               style: TextStyle(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
-                color: AppConstants.successColor,
+                color: AppConstants.success,
               ),
             ),
           ],
@@ -306,7 +310,7 @@ class _JobsScreenState extends State<JobsScreen> {
               'No direct apply link available',
               style: TextStyle(
                 fontSize: 12.sp,
-                color: AppConstants.textSecondaryColor,
+                color: c.mutedForeground,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -315,16 +319,18 @@ class _JobsScreenState extends State<JobsScreen> {
     );
   }
 
-  Widget _tag(String label, Color color) {
+  Widget _tag(String label) {
+    final c = AppTheme.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: .1),
-        borderRadius: BorderRadius.circular(8.r),
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.primary, width: 1),
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w600, color: color),
+        style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w600, color: c.primary),
       ),
     );
   }
@@ -336,6 +342,7 @@ class _JobsScreenState extends State<JobsScreen> {
     String? actionLabel,
     VoidCallback? onAction,
   }) {
+    final c = AppTheme.of(context);
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 12.w),
@@ -345,10 +352,10 @@ class _JobsScreenState extends State<JobsScreen> {
             Container(
               padding: EdgeInsets.all(18.sp),
               decoration: BoxDecoration(
-                color: AppConstants.tealAccentColor.withValues(alpha: .1),
+                color: c.primary.withValues(alpha: .1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppConstants.tealAccentColor, size: 30.sp),
+              child: Icon(icon, color: c.primary, size: 30.sp),
             ),
             SizedBox(height: 16.h),
             Text(
@@ -357,7 +364,7 @@ class _JobsScreenState extends State<JobsScreen> {
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
-                color: AppConstants.appBlackColor,
+                color: c.foreground,
               ),
             ),
             SizedBox(height: 8.h),
@@ -366,7 +373,7 @@ class _JobsScreenState extends State<JobsScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.sp,
-                color: AppConstants.textSecondaryColor,
+                color: c.mutedForeground,
                 height: 1.5,
               ),
             ),
@@ -375,9 +382,9 @@ class _JobsScreenState extends State<JobsScreen> {
               ElevatedButton(
                 onPressed: onAction,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppConstants.tealAccentColor,
+                  backgroundColor: c.primary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(4.r),
                   ),
                   padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
                 ),

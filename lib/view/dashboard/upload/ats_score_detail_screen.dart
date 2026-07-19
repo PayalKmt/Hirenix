@@ -50,6 +50,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
     return SafeArea(
       child: Scaffold(
         body: BlocBuilder<AnalysisCubit, AnalysisState>(
@@ -59,15 +60,15 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
               current is AnalysisDetailError,
           builder: (context, state) {
             if (state is AnalysisDetailError) {
-              return _errorView(state.message);
+              return _errorView(c, state.message);
             }
 
             if (state is AnalysisDetailLoaded) {
-              return _content(state.analysis);
+              return _content(c, state.analysis);
             }
 
-            return const Center(
-              child: CircularProgressIndicator(color: AppConstants.primaryColor),
+            return Center(
+              child: CircularProgressIndicator(color: c.primary),
             );
           },
         ),
@@ -75,19 +76,19 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
     );
   }
 
-  Widget _errorView(String message) {
+  Widget _errorView(AppColors c, String message) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       child: Column(
         children: [
           const CustomTopBar(),
           const Spacer(),
-          Icon(Icons.wifi_off_rounded, color: AppConstants.textSecondaryColor, size: 40.sp),
+          Icon(Icons.wifi_off_rounded, color: c.mutedForeground, size: 40.sp),
           SizedBox(height: 16.h),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14.sp, color: AppConstants.textSecondaryColor),
+            style: TextStyle(fontSize: 14.sp, color: c.mutedForeground),
           ),
           SizedBox(height: 16.h),
           TextButton(
@@ -100,7 +101,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
     );
   }
 
-  Widget _content(ResumeAnalysisModel analysis) {
+  Widget _content(AppColors c, ResumeAnalysisModel analysis) {
     if (analysis.isProcessing) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
@@ -108,11 +109,11 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
           children: [
             const CustomTopBar(),
             const Spacer(),
-            const CircularProgressIndicator(color: AppConstants.primaryColor),
+            CircularProgressIndicator(color: c.primary),
             SizedBox(height: 16.h),
             Text(
               'Still analyzing your resume...',
-              style: TextStyle(fontSize: 14.sp, color: AppConstants.textSecondaryColor),
+              style: TextStyle(fontSize: 14.sp, color: c.mutedForeground),
             ),
             const Spacer(),
           ],
@@ -126,21 +127,21 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
         children: [
           const CustomTopBar(),
           SizedBox(height: 20.h),
-          _scoreSection(analysis),
+          _scoreSection(c, analysis),
           SizedBox(height: 24.h),
-          _scoreBreakdownSection(analysis),
+          _scoreBreakdownSection(c, analysis),
           SizedBox(height: 24.h),
-          if (analysis.suggestions.isNotEmpty) _suggestionsSection(analysis),
+          if (analysis.suggestions.isNotEmpty) _suggestionsSection(c, analysis),
           SizedBox(height: 24.h),
-          _bottomActionSection(),
+          _bottomActionSection(c),
           SizedBox(height: 20.h),
         ],
       ),
     );
   }
 
-  Widget _scoreSection(ResumeAnalysisModel analysis) {
-    final color = _gradeColor(analysis.overallPercentage);
+  Widget _scoreSection(AppColors c, ResumeAnalysisModel analysis) {
+    final color = AppConstants.gradeColor(analysis.overallPercentage);
     return Column(
       children: [
         Stack(
@@ -152,7 +153,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
               child: CircularProgressIndicator(
                 value: analysis.overallPercentage / 100,
                 strokeWidth: 10.w,
-                backgroundColor: AppConstants.scaffoldBgColor,
+                backgroundColor: c.background,
                 valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
             ),
@@ -167,7 +168,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                         style: TextStyle(
                           fontSize: 25.sp,
                           fontWeight: FontWeight.bold,
-                          color: AppConstants.appBlackColor,
+                          color: c.foreground,
                         ),
                       ),
                       TextSpan(
@@ -175,7 +176,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                         style: TextStyle(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.w500,
-                          color: AppConstants.textSecondaryColor,
+                          color: c.mutedForeground,
                         ),
                       ),
                     ],
@@ -208,7 +209,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                 text: _scoreTitle(analysis.overallPercentage),
                 fontSize: 25.sp,
                 fontWeight: FontWeight.w600,
-                color: AppConstants.appBlackColor,
+                color: c.foreground,
               ),
               SizedBox(height: 12.h),
               CustomText(
@@ -216,7 +217,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                     ? "Detected role: ${analysis.detectedRole}"
                     : "Your resume has been analyzed across all key ATS sections.",
                 fontSize: 16.sp,
-                color: AppConstants.textSecondaryColor,
+                color: c.mutedForeground,
               ),
             ],
           ),
@@ -225,7 +226,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
     );
   }
 
-  Widget _scoreBreakdownSection(ResumeAnalysisModel analysis) {
+  Widget _scoreBreakdownSection(AppColors c, ResumeAnalysisModel analysis) {
     final scores = _sectionOrder
         .where((key) => analysis.sectionScores.containsKey(key))
         .map((key) => MapEntry(key, analysis.sectionScores[key]!))
@@ -234,9 +235,9 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
     return Container(
       padding: EdgeInsets.all(18.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18.r),
-        boxShadow: AppConstants.softShadow(),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,19 +250,19 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                 style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
-                  color: AppConstants.appBlackColor,
+                  color: c.foreground,
                 ),
               ),
               Container(
                 padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
-                  color: AppConstants.warningColor.withValues(alpha: .12),
-                  borderRadius: BorderRadius.circular(8.r),
+                  color: AppConstants.warning.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(4.r),
                 ),
                 child: Icon(
                   Icons.bar_chart,
                   size: 18.sp,
-                  color: AppConstants.warningColor,
+                  color: AppConstants.warning,
                 ),
               ),
             ],
@@ -269,7 +270,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
           SizedBox(height: 24.h),
           ...scores.map((entry) {
             final section = entry.value;
-            final color = _gradeColor(section.percentage);
+            final color = AppConstants.gradeColor(section.percentage);
             return Padding(
               padding: EdgeInsets.only(bottom: 22.h),
               child: Column(
@@ -283,7 +284,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                           fontSize: 13.sp,
                           letterSpacing: 1,
                           fontWeight: FontWeight.w700,
-                          color: AppConstants.textSecondaryColor,
+                          color: c.mutedForeground,
                         ),
                       ),
                       Text(
@@ -297,12 +298,11 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                     ],
                   ),
                   SizedBox(height: 10.h),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10.r),
+                  ClipRect(
                     child: LinearProgressIndicator(
                       value: section.percentage / 100,
-                      minHeight: 8.h,
-                      backgroundColor: AppConstants.scaffoldBgColor,
+                      minHeight: 4.h,
+                      backgroundColor: c.background,
                       valueColor: AlwaysStoppedAnimation<Color>(color),
                     ),
                   ),
@@ -315,13 +315,13 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
     );
   }
 
-  Widget _suggestionsSection(ResumeAnalysisModel analysis) {
+  Widget _suggestionsSection(AppColors c, ResumeAnalysisModel analysis) {
     return Container(
       padding: EdgeInsets.all(18.sp),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18.r),
-        boxShadow: AppConstants.softShadow(),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,12 +336,12 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.bold,
-                    color: AppConstants.appBlackColor,
+                    color: c.foreground,
                   ),
                 ),
                 Icon(
                   _showSuggestions ? Icons.expand_less : Icons.expand_more,
-                  color: AppConstants.textSecondaryColor,
+                  color: c.mutedForeground,
                 ),
               ],
             ),
@@ -359,7 +359,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                       width: 8.w,
                       height: 8.w,
                       decoration: BoxDecoration(
-                        color: _severityColor(s.severity),
+                        color: AppConstants.severityColor(s.severity),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -372,7 +372,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                             s.message,
                             style: TextStyle(
                               fontSize: 13.sp,
-                              color: AppConstants.appBlackColor,
+                              color: c.foreground,
                               height: 1.4,
                             ),
                           ),
@@ -383,7 +383,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                               style: TextStyle(
                                 fontSize: 12.sp,
                                 fontStyle: FontStyle.italic,
-                                color: AppConstants.textSecondaryColor,
+                                color: c.mutedForeground,
                               ),
                             ),
                           ],
@@ -400,7 +400,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
     );
   }
 
-  Widget _bottomActionSection() {
+  Widget _bottomActionSection(AppColors c) {
     return Column(
       children: [
         CustomButton(
@@ -418,8 +418,8 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
         Container(
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
           decoration: BoxDecoration(
-            color: AppConstants.primaryColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(10.r),
+            color: c.primary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(4.r),
           ),
           child: Center(
             child: Text(
@@ -427,7 +427,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
-                color: AppConstants.primaryColor,
+                color: c.primary,
               ),
             ),
           ),
@@ -450,22 +450,4 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
     return "Needs Attention";
   }
 
-  Color _severityColor(String severity) {
-    switch (severity) {
-      case 'critical':
-        return AppConstants.appRedColor;
-      case 'high':
-        return AppConstants.warningColor;
-      case 'medium':
-        return AppConstants.primaryColor;
-      default:
-        return AppConstants.textSecondaryColor;
-    }
-  }
-
-  Color _gradeColor(int percentage) {
-    if (percentage >= 80) return AppConstants.successColor;
-    if (percentage >= 50) return AppConstants.warningColor;
-    return AppConstants.appRedColor;
-  }
 }

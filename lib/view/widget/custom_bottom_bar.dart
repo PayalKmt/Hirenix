@@ -29,6 +29,8 @@ class _CustomBottomBarState extends State<CustomBottomBar>
 
   @override
   Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
+
     return Scaffold(
       body: IndexedStack(
         index: currentPage,
@@ -42,15 +44,9 @@ class _CustomBottomBarState extends State<CustomBottomBar>
       bottomNavigationBar: Container(
         margin: EdgeInsets.fromLTRB(8.w, 0, 8.w, 10.h),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18.r),
-          boxShadow: [
-            BoxShadow(
-              color: AppConstants.appBlackColor.withValues(alpha: .08),
-              blurRadius: 32,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: c.surface,
+          borderRadius: BorderRadius.circular(4.r),
+          border: Border.all(color: c.border, width: 1),
         ),
         child: SafeArea(
           top: false,
@@ -67,6 +63,7 @@ class _CustomBottomBarState extends State<CustomBottomBar>
   }
 
   Widget _buildTabItem(int index) {
+    final c = AppTheme.of(context);
     final isActive = currentPage == index;
     final tab = _tabs[index];
 
@@ -81,31 +78,22 @@ class _CustomBottomBarState extends State<CustomBottomBar>
           vertical: 8.h,
         ),
         decoration: BoxDecoration(
-          color: isActive
-              ? AppConstants.primaryColor.withValues(alpha: .12)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(16.r),
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(4.r),
+          border: isActive
+              ? Border(top: BorderSide(color: c.primary, width: 2))
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-              padding: EdgeInsets.all(8.sp),
-              decoration: BoxDecoration(
-                gradient: isActive ? AppConstants.brandGradient : null,
-                color: isActive ? null : Colors.transparent,
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-              child: SvgPicture.asset(
-                tab.icon,
-                width: 20.sp,
-                height: 20.sp,
-                colorFilter: ColorFilter.mode(
-                  isActive ? Colors.white : AppConstants.textSecondaryColor,
-                  BlendMode.srcIn,
-                ),
+            SvgPicture.asset(
+              tab.icon,
+              width: 20.sp,
+              height: 20.sp,
+              colorFilter: ColorFilter.mode(
+                isActive ? c.primary : c.mutedForeground.withValues(alpha: 0.6),
+                BlendMode.srcIn,
               ),
             ),
             if (isActive)
@@ -116,7 +104,7 @@ class _CustomBottomBarState extends State<CustomBottomBar>
                   style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
-                    color: AppConstants.primaryColor,
+                    color: c.primary,
                   ),
                 ),
               ),

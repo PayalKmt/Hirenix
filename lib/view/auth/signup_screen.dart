@@ -14,6 +14,7 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
+  AppColors get c => AppTheme.of(context);
   final _fullnameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -47,7 +48,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
-                backgroundColor: AppConstants.appRedColor,
+                backgroundColor: c.destructive,
               ),
             );
             context.read<AuthCubit>().reset();
@@ -101,13 +102,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
         width: 40.h,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: AppConstants.borderColor),
+          border: Border.all(color: c.border),
         ),
         child: Center(
           child: Icon(
             Icons.arrow_back_ios_new_rounded,
             size: 18.sp,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
           ),
         ),
       ),
@@ -123,7 +124,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           style: TextStyle(
             fontSize: 28.sp,
             fontWeight: FontWeight.w800,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
           ),
         ),
         SizedBox(height: 8.h),
@@ -131,7 +132,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           'Start your AI-powered career journey',
           style: TextStyle(
             fontSize: 14.sp,
-            color: AppConstants.textSecondaryColor,
+            color: c.mutedForeground,
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -148,7 +149,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
           ),
         ),
         SizedBox(height: 8.h),
@@ -175,7 +176,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
           ),
         ),
         SizedBox(height: 8.h),
@@ -204,7 +205,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
           ),
         ),
         SizedBox(height: 8.h),
@@ -220,7 +221,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             suffixIcon: IconButton(
               icon: Icon(
                 _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                color: AppConstants.textSecondaryColor,
+                color: c.mutedForeground,
                 size: 20.sp,
               ),
               onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
@@ -240,7 +241,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
-            color: AppConstants.appBlackColor,
+            color: c.foreground,
           ),
         ),
         SizedBox(height: 8.h),
@@ -256,7 +257,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             suffixIcon: IconButton(
               icon: Icon(
                 _obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                color: AppConstants.textSecondaryColor,
+                color: c.mutedForeground,
                 size: 20.sp,
               ),
               onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
@@ -272,27 +273,27 @@ class _SignUpScreenState extends State<SignUpScreen> {
       hintText: hint,
       hintStyle: TextStyle(
         fontSize: 14.sp,
-        color: AppConstants.textSecondaryColor.withValues(alpha: 0.7),
+        color: c.mutedForeground.withValues(alpha: 0.7),
       ),
-      prefixIcon: Icon(icon, size: 20.sp, color: AppConstants.textSecondaryColor),
+      prefixIcon: Icon(icon, size: 20.sp, color: c.mutedForeground),
       filled: true,
-      fillColor: AppConstants.surfaceColor,
+      fillColor: c.surface,
       contentPadding: EdgeInsets.symmetric(vertical: 16.h),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(color: AppConstants.borderColor),
+        borderRadius: BorderRadius.circular(4.r),
+        borderSide: BorderSide(color: c.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(color: AppConstants.borderColor),
+        borderRadius: BorderRadius.circular(4.r),
+        borderSide: BorderSide(color: c.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(color: AppConstants.primaryColor, width: 1.5),
+        borderRadius: BorderRadius.circular(4.r),
+        borderSide: BorderSide(color: c.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(color: AppConstants.appRedColor),
+        borderRadius: BorderRadius.circular(4.r),
+        borderSide: BorderSide(color: c.destructive),
       ),
     );
   }
@@ -306,7 +307,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           child: Checkbox(
             value: _agreeTerms,
             onChanged: (v) => setState(() => _agreeTerms = v ?? false),
-            activeColor: AppConstants.primaryColor,
+            activeColor: c.primary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(4.r),
             ),
@@ -318,14 +319,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
             text: TextSpan(
               style: TextStyle(
                 fontSize: 12.sp,
-                color: AppConstants.textSecondaryColor,
+                color: c.mutedForeground,
               ),
               children: [
                 const TextSpan(text: 'I agree to the '),
                 TextSpan(
                   text: 'Terms of Service',
                   style: TextStyle(
-                    color: AppConstants.primaryColor,
+                    color: c.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -333,7 +334,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 TextSpan(
                   text: 'Privacy Policy',
                   style: TextStyle(
-                    color: AppConstants.primaryColor,
+                    color: c.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -369,21 +370,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           password: _passwordController.text.trim(),
                         );
                   },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppConstants.primaryColor,
-              disabledBackgroundColor: AppConstants.primaryColor.withValues(alpha: 0.6),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14.r),
-              ),
-            ),
             child: loading
                 ? SizedBox(
                     height: 22.h,
                     width: 22.h,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: Colors.white,
                     ),
                   )
                 : Text(
@@ -391,7 +383,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
                     ),
                   ),
           ),
@@ -403,18 +394,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget _buildDivider() {
     return Row(
       children: [
-        Expanded(child: Divider(color: AppConstants.dividerColor)),
+        Expanded(child: Divider(color: c.border)),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           child: Text(
             'or sign up with',
             style: TextStyle(
               fontSize: 12.sp,
-              color: AppConstants.textSecondaryColor,
+              color: c.mutedForeground,
             ),
           ),
         ),
-        Expanded(child: Divider(color: AppConstants.dividerColor)),
+        Expanded(child: Divider(color: c.border)),
       ],
     );
   }
@@ -447,7 +438,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.toString()),
-            backgroundColor: AppConstants.appRedColor,
+            backgroundColor: c.destructive,
           ),
         );
       }
@@ -466,9 +457,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
-          side: BorderSide(color: AppConstants.borderColor),
+          side: BorderSide(color: c.border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: BorderRadius.circular(4.r),
           ),
         ),
         child: Row(
@@ -481,7 +472,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w600,
-                color: AppConstants.appBlackColor,
+                color: c.foreground,
               ),
             ),
           ],
@@ -498,7 +489,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           'Already have an account? ',
           style: TextStyle(
             fontSize: 13.sp,
-            color: AppConstants.textSecondaryColor,
+            color: c.mutedForeground,
           ),
         ),
         GestureDetector(
@@ -508,7 +499,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             style: TextStyle(
               fontSize: 13.sp,
               fontWeight: FontWeight.w700,
-              color: AppConstants.primaryColor,
+              color: c.primary,
             ),
           ),
         ),

@@ -108,7 +108,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
           children: [
             const CustomTopBar(),
             const Spacer(),
-            const CircularProgressIndicator(color: AppConstants.secondaryColor),
+            const CircularProgressIndicator(color: AppConstants.primaryColor),
             SizedBox(height: 16.h),
             Text(
               'Still analyzing your resume...',
@@ -127,7 +127,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
           const CustomTopBar(),
           SizedBox(height: 20.h),
           _scoreSection(analysis),
-          SizedBox(height: 45.h),
+          SizedBox(height: 24.h),
           _scoreBreakdownSection(analysis),
           SizedBox(height: 24.h),
           if (analysis.suggestions.isNotEmpty) _suggestionsSection(analysis),
@@ -141,92 +141,87 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
 
   Widget _scoreSection(ResumeAnalysisModel analysis) {
     final color = _gradeColor(analysis.overallPercentage);
-    return SizedBox(
-      child: Column(
-        children: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              SizedBox(
-                width: 160.w,
-                height: 160.w,
-                child: CircularProgressIndicator(
-                  value: analysis.overallPercentage / 100,
-                  strokeWidth: 10.w,
-                  backgroundColor: AppConstants.scaffoldBgColor,
-                  valueColor: AlwaysStoppedAnimation<Color>(color),
-                ),
+    return Column(
+      children: [
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            SizedBox(
+              width: 160.w,
+              height: 160.w,
+              child: CircularProgressIndicator(
+                value: analysis.overallPercentage / 100,
+                strokeWidth: 10.w,
+                backgroundColor: AppConstants.scaffoldBgColor,
+                valueColor: AlwaysStoppedAnimation<Color>(color),
               ),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  RichText(
-                    text: TextSpan(
-                      children: [
-                        TextSpan(
-                          text: "${analysis.overallPercentage}",
-                          style: TextStyle(
-                            fontSize: 25.sp,
-                            fontWeight: FontWeight.bold,
-                            color: AppConstants.appBlackColor,
-                          ),
-                        ),
-                        TextSpan(
-                          text: "/100",
-                          style: TextStyle(
-                            fontSize: 20.sp,
-                            fontWeight: FontWeight.w500,
-                            color: AppConstants.textSecondaryColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 14.w,
-                      vertical: 5.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(5.r),
-                    ),
-                    child: CustomText(
-                      text: _scoreLabel(analysis.overallPercentage),
-                      color: color,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 10.sp,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          SizedBox(height: 40.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: Column(
+            ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CustomText(
-                  text: _scoreTitle(analysis.overallPercentage),
-                  fontSize: 25.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppConstants.appBlackColor,
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: "${analysis.overallPercentage}",
+                        style: TextStyle(
+                          fontSize: 25.sp,
+                          fontWeight: FontWeight.bold,
+                          color: AppConstants.appBlackColor,
+                        ),
+                      ),
+                      TextSpan(
+                        text: "/100",
+                        style: TextStyle(
+                          fontSize: 20.sp,
+                          fontWeight: FontWeight.w500,
+                          color: AppConstants.textSecondaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox(height: 12.h),
-                CustomText(
-                  text: analysis.detectedRole.isNotEmpty
-                      ? "Detected role: ${analysis.detectedRole}"
-                      : "Your resume has been analyzed across all key ATS sections.",
-                  fontSize: 16.sp,
-                  color: AppConstants.textSecondaryColor,
+                SizedBox(height: 8.h),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 5.h),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(5.r),
+                  ),
+                  child: CustomText(
+                    text: _scoreLabel(analysis.overallPercentage),
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 10.sp,
+                  ),
                 ),
               ],
             ),
+          ],
+        ),
+        SizedBox(height: 40.h),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          child: Column(
+            children: [
+              CustomText(
+                text: _scoreTitle(analysis.overallPercentage),
+                fontSize: 25.sp,
+                fontWeight: FontWeight.w600,
+                color: AppConstants.appBlackColor,
+              ),
+              SizedBox(height: 12.h),
+              CustomText(
+                text: analysis.detectedRole.isNotEmpty
+                    ? "Detected role: ${analysis.detectedRole}"
+                    : "Your resume has been analyzed across all key ATS sections.",
+                fontSize: 16.sp,
+                color: AppConstants.textSecondaryColor,
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -237,11 +232,11 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
         .toList();
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18.sp),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(18.r),
+        boxShadow: AppConstants.softShadow(),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,37 +244,34 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 "Score Breakdown",
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF0F172A),
+                  color: AppConstants.appBlackColor,
                 ),
               ),
-
               Container(
-                padding: const EdgeInsets.all(6),
+                padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.indigo.shade200),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppConstants.warningColor.withValues(alpha: .12),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.bar_chart,
-                  size: 18,
-                  color: Colors.indigo,
+                  size: 18.sp,
+                  color: AppConstants.warningColor,
                 ),
               ),
             ],
           ),
-
-          const SizedBox(height: 24),
-
+          SizedBox(height: 24.h),
           ...scores.map((entry) {
             final section = entry.value;
             final color = _gradeColor(section.percentage);
             return Padding(
-              padding: const EdgeInsets.only(bottom: 22),
+              padding: EdgeInsets.only(bottom: 22.h),
               child: Column(
                 children: [
                   Row(
@@ -288,32 +280,29 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                       Text(
                         _sectionLabels[entry.key] ?? entry.key.toUpperCase(),
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 13.sp,
                           letterSpacing: 1,
                           fontWeight: FontWeight.w700,
-                          color: Colors.grey.shade700,
+                          color: AppConstants.textSecondaryColor,
                         ),
                       ),
-
                       Text(
                         "${section.percentage}%",
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 15.sp,
                           fontWeight: FontWeight.w600,
                           color: color,
                         ),
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 10),
-
+                  SizedBox(height: 10.h),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10.r),
                     child: LinearProgressIndicator(
                       value: section.percentage / 100,
-                      minHeight: 8,
-                      backgroundColor: const Color(0xFFE8EEF7),
+                      minHeight: 8.h,
+                      backgroundColor: AppConstants.scaffoldBgColor,
                       valueColor: AlwaysStoppedAnimation<Color>(color),
                     ),
                   ),
@@ -332,7 +321,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: AppConstants.softShadow(),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -425,9 +414,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
           width: double.infinity,
           icon: Icons.work_outline_rounded,
         ),
-
         SizedBox(height: 16.h),
-
         Container(
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
           decoration: BoxDecoration(
@@ -468,7 +455,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
       case 'critical':
         return AppConstants.appRedColor;
       case 'high':
-        return const Color(0xFFF59E0B);
+        return AppConstants.warningColor;
       case 'medium':
         return AppConstants.primaryColor;
       default:
@@ -478,7 +465,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
 
   Color _gradeColor(int percentage) {
     if (percentage >= 80) return AppConstants.successColor;
-    if (percentage >= 50) return const Color(0xFF4F46E5);
+    if (percentage >= 50) return AppConstants.warningColor;
     return AppConstants.appRedColor;
   }
 }

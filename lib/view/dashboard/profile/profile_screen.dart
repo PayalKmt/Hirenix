@@ -24,11 +24,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<AnalysisCubit>().loadHistory();
+    if (context.read<AuthCubit>().state is Authenticated) {
+      context.read<AnalysisCubit>().loadHistory();
+    }
   }
 
   Future<void> _onRefresh() async {
-    await context.read<AnalysisCubit>().loadHistory();
+    if (context.read<AuthCubit>().state is Authenticated) {
+      await context.read<AnalysisCubit>().loadHistory();
+    }
   }
 
   @override
@@ -63,9 +67,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     SizedBox(height: 12.h),
-                    _historySection(),
+                    _historySection(authState),
                     SizedBox(height: 24.h),
-                    _logoutButton(),
+                    _logoutButton(authState),
                     SizedBox(height: 20.h),
                   ],
                 ),
@@ -284,7 +288,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _historySection() {
+  Widget _guestPromptBox(String message) {
+    final c = AppTheme.of(context);
+    return Container(
+      padding: EdgeInsets.all(20.sp),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border, width: 1),
+      ),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 13.sp, color: c.mutedForeground),
+      ),
+    );
+  }
+
+  Widget _historySection(AuthState authState) {
+    if (authState is! Authenticated) {
+      return _guestPromptBox('Sign in to view your resume analysis history.');
+    }
     return BlocBuilder<AnalysisCubit, AnalysisState>(
       buildWhen: (previous, current) =>
           current is AnalysisHistoryLoaded ||
@@ -424,27 +449,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _logoutButton() {
+  Widget _logoutButton(AuthState authState) {
     final c = AppTheme.of(context);
+    final isGuest = authState is! Authenticated;
+    final color = isGuest ? c.primary : c.destructive;
     return SizedBox(
       width: double.infinity,
       height: 50.h,
       child: OutlinedButton(
-        onPressed: () => _confirmLogout(context),
+        onPressed: () => isGuest
+            ? Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false)
+            : _confirmLogout(context),
         style: OutlinedButton.styleFrom(
-          side: BorderSide(color: c.destructive),
+          side: BorderSide(color: color),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.logout_rounded, color: c.destructive, size: 18.sp),
+            Icon(isGuest ? Icons.login_rounded : Icons.logout_rounded, color: color, size: 18.sp),
             SizedBox(width: 8.w),
             CustomText(
-              text: 'Log Out',
+              text: isGuest ? 'Sign In' : 'Log Out',
               fontSize: 15.sp,
               fontWeight: FontWeight.w700,
-              color: c.destructive,
+              color: color,
             ),
           ],
         ),

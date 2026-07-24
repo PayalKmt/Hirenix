@@ -78,11 +78,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   _buildTermsCheckbox(),
                   SizedBox(height: 24.h),
                   _buildSignupButton(),
-                  SizedBox(height: 20.h),
-                  _buildDivider(),
-                  SizedBox(height: 20.h),
-                  _buildSocialButtons(),
                   SizedBox(height: 24.h),
+                  // Social sign-up temporarily disabled.
+                  // _buildDivider(),
+                  // SizedBox(height: 20.h),
+                  // _buildSocialButtons(),
+                  // SizedBox(height: 24.h),
                   _buildLoginLink(),
                   SizedBox(height: 20.h),
                 ],
@@ -95,24 +96,44 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Widget _buildBackButton() {
-    return GestureDetector(
-      onTap: () => Navigator.pop(context),
-      child: Container(
-        height: 40.h,
-        width: 40.h,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(color: c.border),
-        ),
-        child: Center(
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 18.sp,
-            color: c.foreground,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        GestureDetector(
+          onTap: () => Navigator.pop(context),
+          child: Container(
+            height: 40.h,
+            width: 40.h,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: c.border),
+            ),
+            child: Center(
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 18.sp,
+                color: c.foreground,
+              ),
+            ),
           ),
         ),
-      ),
+        GestureDetector(
+          onTap: _skipToApp,
+          child: Text(
+            'Skip',
+            style: TextStyle(
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w600,
+              color: c.primary,
+            ),
+          ),
+        ),
+      ],
     );
+  }
+
+  void _skipToApp() {
+    Navigator.pushNamedAndRemoveUntil(context, '/bottom_bar', (route) => false);
   }
 
   Widget _buildHeader() {

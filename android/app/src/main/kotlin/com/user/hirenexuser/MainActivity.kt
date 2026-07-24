@@ -1,4 +1,4 @@
-package com.user.hirenix
+package com.user.hirenexuser
 
 import io.flutter.embedding.android.FlutterActivity
 

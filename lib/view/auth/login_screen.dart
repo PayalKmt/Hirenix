@@ -29,6 +29,10 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  void _skipToApp() {
+    Navigator.pushNamedAndRemoveUntil(context, '/bottom_bar', (route) => false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -68,11 +72,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   _buildOptions(),
                   SizedBox(height: 24.h),
                   _buildLoginButton(),
-                  SizedBox(height: 20.h),
-                  _buildDivider(),
-                  SizedBox(height: 20.h),
-                  _buildSocialButtons(),
                   SizedBox(height: 24.h),
+                  // Social sign-in temporarily disabled.
+                  // _buildDivider(),
+                  // SizedBox(height: 20.h),
+                  // _buildSocialButtons(),
+                  // SizedBox(height: 24.h),
                   _buildSignupLink(),
                   SizedBox(height: 20.h),
                 ],
@@ -88,14 +93,31 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Welcome\nBack',
-          style: TextStyle(
-            fontSize: 32.sp,
-            fontWeight: FontWeight.w800,
-            color: c.foreground,
-            height: 1.2,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Welcome\nBack',
+              style: TextStyle(
+                fontSize: 32.sp,
+                fontWeight: FontWeight.w800,
+                color: c.foreground,
+                height: 1.2,
+              ),
+            ),
+            GestureDetector(
+              onTap: _skipToApp,
+              child: Text(
+                'Skip',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: c.primary,
+                ),
+              ),
+            ),
+          ],
         ),
         SizedBox(height: 8.h),
         Text(

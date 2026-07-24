@@ -23,11 +23,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<AnalysisCubit>().loadHistory();
+    if (context.read<AuthCubit>().state is Authenticated) {
+      context.read<AnalysisCubit>().loadHistory();
+    }
   }
 
   Future<void> _onRefresh() async {
-    await context.read<AnalysisCubit>().loadHistory();
+    if (context.read<AuthCubit>().state is Authenticated) {
+      await context.read<AnalysisCubit>().loadHistory();
+    }
   }
 
   @override
@@ -47,41 +51,56 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 const CustomTopBar(),
                 SizedBox(height: 22.h),
-                BlocBuilder<AnalysisCubit, AnalysisState>(
-                  buildWhen: (previous, current) =>
-                      current is AnalysisInitial ||
-                      current is AnalysisHistoryLoading ||
-                      current is AnalysisHistoryLoaded ||
-                      current is AnalysisHistoryError,
-                  builder: (context, state) {
-                    final isLoading =
-                        state is AnalysisHistoryLoading || state is AnalysisInitial;
-                    final analyses = state is AnalysisHistoryLoaded
-                        ? state.analyses
-                        : const <ResumeAnalysisModel>[];
-                    final latest =
-                        state is AnalysisHistoryLoaded ? state.latestCompleted : null;
-                    final errorMessage =
-                        state is AnalysisHistoryError ? state.message : null;
+                BlocBuilder<AuthCubit, AuthState>(
+                  builder: (context, authState) {
+                    if (authState is! Authenticated) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _guestHeroCard(c: c),
+                          SizedBox(height: 24.h),
+                          _quickActions(c: c),
+                        ],
+                      );
+                    }
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _heroCard(latest: latest, isLoading: isLoading, c: c),
-                        SizedBox(height: 24.h),
-                        _quickActions(c: c),
-                        SizedBox(height: 28.h),
-                        _recentActivityHeader(c: c),
-                        SizedBox(height: 12.h),
-                        if (errorMessage != null)
-                          _errorCard(errorMessage, c: c)
-                        else if (isLoading)
-                          _historyPlaceholder(c: c)
-                        else if (analyses.isEmpty)
-                          _emptyHistory(c: c)
-                        else
-                          ...analyses.take(4).map((a) => _historyTile(a, c: c)),
-                      ],
+                    return BlocBuilder<AnalysisCubit, AnalysisState>(
+                      buildWhen: (previous, current) =>
+                          current is AnalysisInitial ||
+                          current is AnalysisHistoryLoading ||
+                          current is AnalysisHistoryLoaded ||
+                          current is AnalysisHistoryError,
+                      builder: (context, state) {
+                        final isLoading =
+                            state is AnalysisHistoryLoading || state is AnalysisInitial;
+                        final analyses = state is AnalysisHistoryLoaded
+                            ? state.analyses
+                            : const <ResumeAnalysisModel>[];
+                        final latest =
+                            state is AnalysisHistoryLoaded ? state.latestCompleted : null;
+                        final errorMessage =
+                            state is AnalysisHistoryError ? state.message : null;
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _heroCard(latest: latest, isLoading: isLoading, c: c),
+                            SizedBox(height: 24.h),
+                            _quickActions(c: c),
+                            SizedBox(height: 28.h),
+                            _recentActivityHeader(c: c),
+                            SizedBox(height: 12.h),
+                            if (errorMessage != null)
+                              _errorCard(errorMessage, c: c)
+                            else if (isLoading)
+                              _historyPlaceholder(c: c)
+                            else if (analyses.isEmpty)
+                              _emptyHistory(c: c)
+                            else
+                              ...analyses.take(4).map((a) => _historyTile(a, c: c)),
+                          ],
+                        );
+                      },
                     );
                   },
                 ),
@@ -90,6 +109,53 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _guestHeroCard({required AppColors c}) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 22.h),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(4.r),
+        border: Border.all(color: c.border, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Welcome to Hirenix',
+            style: TextStyle(
+              fontSize: 18.sp,
+              fontWeight: FontWeight.bold,
+              color: c.foreground,
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            'Sign in to upload your resume, get an AI-powered ATS score, and discover jobs matched to you.',
+            style: TextStyle(
+              fontSize: 13.sp,
+              height: 1.5,
+              color: c.mutedForeground,
+            ),
+          ),
+          SizedBox(height: 18.h),
+          SizedBox(
+            width: double.infinity,
+            height: 46.h,
+            child: ElevatedButton(
+              onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/login',
+                (route) => false,
+              ),
+              child: const Text('Sign In / Sign Up'),
+            ),
+          ),
+        ],
       ),
     );
   }

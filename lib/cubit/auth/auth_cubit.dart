@@ -102,7 +102,11 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> logout() async {
-    await ApiService.logout();
+    try {
+      await ApiService.logout();
+    } catch (e, stack) {
+      debugPrint('Logout API error: $e\n$stack');
+    }
     ApiService.clearToken();
     await SessionStorage.clearSession();
     emit(const AuthInitial());

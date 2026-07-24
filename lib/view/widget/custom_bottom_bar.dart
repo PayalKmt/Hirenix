@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hirenix/cubit/auth/auth_cubit.dart';
+import 'package:hirenix/cubit/auth/auth_state.dart';
 import 'package:hirenix/utils/app_constants.dart';
 import 'package:hirenix/view/dashboard/home/home_screen.dart';
 import 'package:hirenix/view/dashboard/jobs/jobs_screen.dart';
 import 'package:hirenix/view/dashboard/profile/profile_screen.dart';
 import 'package:hirenix/view/dashboard/upload/resume_upload_screen.dart';
 import 'package:svg_flutter/svg.dart';
+
+/// Tab indices that require a signed-in user (Upload, Jobs).
+const _authRequiredTabs = {1, 2};
 
 class CustomBottomBar extends StatefulWidget {
   const CustomBottomBar({super.key});
@@ -25,7 +31,45 @@ class _CustomBottomBarState extends State<CustomBottomBar>
     _TabItem(icon: "assets/svg/profile_icon.svg", label: "Profile"),
   ];
 
-  void _goToTab(int index) => setState(() => currentPage = index);
+  void _goToTab(int index) {
+    if (_authRequiredTabs.contains(index) &&
+        context.read<AuthCubit>().state is! Authenticated) {
+      _promptSignIn();
+      return;
+    }
+    setState(() => currentPage = index);
+  }
+
+  Future<void> _promptSignIn() async {
+    final c = AppTheme.of(context);
+    final goSignIn = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
+        title: const Text('Sign In Required'),
+        content: const Text(
+          'Please sign in or create an account to upload, analyze, or search for jobs.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(
+              'Sign In',
+              style: TextStyle(color: c.primary, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (goSignIn == true && mounted) {
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

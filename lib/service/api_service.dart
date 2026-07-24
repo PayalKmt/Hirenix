@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 class ApiService {
-  // static const String baseUrl = 'http://192.168.1.10:4000/v1/api';
+  // static const String baseUrl = 'http://192.168.29.35:4000/v1/api';
 
   static const String baseUrl = 'https://hirenixbackend.onrender.com/v1/api';
 

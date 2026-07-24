@@ -86,6 +86,15 @@ class ApiService {
     return _decodeResponse(response, fallbackMessage: 'Logout failed');
   }
 
+  static Future<Map<String, dynamic>> deleteAccount({String? password}) async {
+    final response = await http.delete(
+      Uri.parse('$baseUrl/user/account'),
+      headers: _headers,
+      body: jsonEncode({'password': password}),
+    );
+    return _decodeResponse(response, fallbackMessage: 'Failed to delete account');
+  }
+
   static MediaType _resumeContentType(String path) {
     if (path.toLowerCase().endsWith('.docx')) {
       return MediaType(

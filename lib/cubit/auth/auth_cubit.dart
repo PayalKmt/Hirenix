@@ -112,6 +112,20 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthInitial());
   }
 
+  /// Permanently deletes the signed-in user's account. Throws on failure
+  /// (e.g. wrong password) so the caller can show an inline error without
+  /// disturbing the current Authenticated state.
+  Future<void> deleteAccount({String? password}) async {
+    final result = await ApiService.deleteAccount(password: password);
+    if (result['success'] != true) {
+      throw Exception(result['message'] ?? 'Failed to delete account');
+    }
+
+    ApiService.clearToken();
+    await SessionStorage.clearSession();
+    emit(const AuthInitial());
+  }
+
   void reset() => emit(const AuthInitial());
 
   bool _isTokenExpired(String token) {

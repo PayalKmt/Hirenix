@@ -70,6 +70,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _historySection(authState),
                     SizedBox(height: 24.h),
                     _logoutButton(authState),
+                    SizedBox(height: 12.h),
+                    _deleteAccountButton(user),
                     SizedBox(height: 20.h),
                   ],
                 ),
@@ -481,6 +483,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Widget _deleteAccountButton(UserModel? user) {
+    if (user == null) return const SizedBox.shrink();
+    final c = AppTheme.of(context);
+    return Center(
+      child: TextButton(
+        onPressed: () => _confirmDeleteAccount(context, user),
+        child: Text(
+          'Delete Account',
+          style: TextStyle(
+            fontSize: 13.sp,
+            fontWeight: FontWeight.w600,
+            color: c.destructive,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context, UserModel user) async {
+    final analysisCubit = context.read<AnalysisCubit>();
+    final uploadCubit = context.read<UploadCubit>();
+    final jobsCubit = context.read<JobsCubit>();
+    final requiresPassword = user.provider != 'google' && user.provider != 'linkedin';
+
+    final deleted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _DeleteAccountDialog(requiresPassword: requiresPassword),
+    );
+
+    if (deleted == true && context.mounted) {
+      analysisCubit.reset();
+      uploadCubit.reset();
+      jobsCubit.reset();
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+    }
+  }
+
   Future<void> _confirmLogout(BuildContext context) async {
     final c = AppTheme.of(context);
     final authCubit = context.read<AuthCubit>();
@@ -533,5 +573,113 @@ class _ProfileScreenState extends State<ProfileScreen> {
       default:
         return 'EMAIL ACCOUNT';
     }
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  final bool requiresPassword;
+
+  const _DeleteAccountDialog({required this.requiresPassword});
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _passwordController = TextEditingController();
+  bool _obscurePassword = true;
+  bool _loading = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleDelete() async {
+    if (widget.requiresPassword && _passwordController.text.trim().isEmpty) {
+      setState(() => _error = 'Password is required');
+      return;
+    }
+
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      await context.read<AuthCubit>().deleteAccount(
+            password: widget.requiresPassword ? _passwordController.text.trim() : null,
+          );
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppTheme.of(context);
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
+      title: const Text('Delete Account'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'This will permanently delete your account, resume history, and analysis data. This cannot be undone.',
+              style: TextStyle(fontSize: 13.sp, color: c.mutedForeground),
+            ),
+            if (widget.requiresPassword) ...[
+              SizedBox(height: 16.h),
+              TextField(
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                enabled: !_loading,
+                decoration: InputDecoration(
+                  labelText: 'Confirm your password',
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                    ),
+                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                  ),
+                ),
+              ),
+            ],
+            if (_error != null) ...[
+              SizedBox(height: 10.h),
+              Text(_error!, style: TextStyle(fontSize: 12.5.sp, color: c.destructive)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _loading ? null : () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: _loading ? null : _handleDelete,
+          child: _loading
+              ? SizedBox(
+                  height: 16.h,
+                  width: 16.h,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: c.destructive),
+                )
+              : Text(
+                  'Delete',
+                  style: TextStyle(color: c.destructive, fontWeight: FontWeight.w700),
+                ),
+        ),
+      ],
+    );
   }
 }

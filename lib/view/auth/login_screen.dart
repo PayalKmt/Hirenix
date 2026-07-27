@@ -209,19 +209,19 @@ class _LoginScreenState extends State<LoginScreen> {
       fillColor: c.surface,
       contentPadding: EdgeInsets.symmetric(vertical: 16.h),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: c.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: c.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: c.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: c.destructive),
       ),
     );
@@ -242,7 +242,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 onChanged: (v) => setState(() => _rememberMe = v ?? false),
                 activeColor: c.primary,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4.r),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
               ),
             ),
@@ -379,7 +379,7 @@ class _LoginScreenState extends State<LoginScreen> {
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: c.border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(12.r),
           ),
         ),
         child: Row(

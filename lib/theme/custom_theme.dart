@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:hirenix/utils/app_constants.dart';
 
 class CustomTheme {
@@ -17,6 +16,10 @@ class CustomTheme {
       brightness: brightness,
       surface: colors.surface,
       error: colors.destructive,
+      // Material 3 washes elevated surfaces (Card, AppBar, Dialog...) with a
+      // tint derived from the seed color. Pin it to `surface` so the warm
+      // cream/white stays neutral instead of reading as pink/red.
+      surfaceTint: colors.surface,
     );
 
     return ThemeData(
@@ -25,14 +28,13 @@ class CustomTheme {
       colorScheme: colorScheme,
       extensions: [colors],
       scaffoldBackgroundColor: colors.background,
-      fontFamily: GoogleFonts.interTight().fontFamily,
       appBarTheme: AppBarTheme(
         backgroundColor: colors.background,
         foregroundColor: colors.foreground,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontFamily: GoogleFonts.interTight().fontFamily,
           fontSize: 20,
           fontWeight: FontWeight.w700,
           color: colors.foreground,
@@ -42,8 +44,9 @@ class CustomTheme {
       cardTheme: CardThemeData(
         color: colors.surface,
         elevation: 0,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: colors.border, width: 1),
         ),
       ),
@@ -57,30 +60,28 @@ class CustomTheme {
         filled: true,
         fillColor: colors.surface,
         hintStyle: TextStyle(
-          fontFamily: GoogleFonts.interTight().fontFamily,
           fontSize: 14,
           color: colors.mutedForeground.withAlpha(179),
         ),
         labelStyle: TextStyle(
-          fontFamily: GoogleFonts.interTight().fontFamily,
           fontSize: 13,
           fontWeight: FontWeight.w600,
           color: colors.foreground,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: colors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: colors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: colors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: colors.destructive),
         ),
         contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
@@ -92,10 +93,9 @@ class CustomTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: TextStyle(
-            fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
             fontSize: 13,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.5,
@@ -108,10 +108,9 @@ class CustomTheme {
           side: BorderSide(color: colors.primary.withAlpha(128)),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: TextStyle(
-            fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
             fontSize: 13,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.5,
@@ -122,7 +121,6 @@ class CustomTheme {
         style: TextButton.styleFrom(
           foregroundColor: colors.primary,
           textStyle: TextStyle(
-            fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
             fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.5,
@@ -143,29 +141,28 @@ class CustomTheme {
           return Colors.transparent;
         }),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(6),
         ),
         side: BorderSide(color: colors.border),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: colors.foreground,
         contentTextStyle: TextStyle(
-          fontFamily: GoogleFonts.interTight().fontFamily,
           fontSize: 13,
           color: colors.background,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(12),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: colors.border),
         ),
         titleTextStyle: TextStyle(
-          fontFamily: GoogleFonts.interTight().fontFamily,
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: colors.foreground,

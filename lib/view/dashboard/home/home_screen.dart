@@ -119,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 22.h),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border, width: 1),
       ),
       child: Column(
@@ -166,7 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 22.h),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border, width: 1),
       ),
       child: Column(
@@ -274,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
             decoration: BoxDecoration(
               color: c.primary.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(4.r),
+              borderRadius: BorderRadius.circular(12.r),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -306,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: EdgeInsets.all(10.sp),
             decoration: BoxDecoration(
               color: c.primary.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(4.r),
+              borderRadius: BorderRadius.circular(12.r),
             ),
             child: Icon(Icons.cloud_upload_outlined, color: c.primary, size: 20),
           ),
@@ -392,7 +392,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: EdgeInsets.symmetric(vertical: 16.h),
                 decoration: BoxDecoration(
                   color: c.surface,
-                  borderRadius: BorderRadius.circular(4.r),
+                  borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(color: c.border, width: 1),
                 ),
                 child: Column(
@@ -401,7 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: EdgeInsets.all(11.sp),
                       decoration: BoxDecoration(
                         color: c.primary.withValues(alpha: .1),
-                        borderRadius: BorderRadius.circular(4.r),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Icon(action['icon'] as IconData, color: c.primary, size: 21.sp),
                     ),
@@ -486,7 +486,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: EdgeInsets.all(12.sp),
           decoration: BoxDecoration(
             color: c.surface,
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(12.r),
             border: Border.all(color: c.border, width: 1),
           ),
           child: Row(
@@ -495,7 +495,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
                   color: c.mutedForeground.withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(4.r),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Icon(
                   Icons.description_outlined,
@@ -547,7 +547,7 @@ class _HomeScreenState extends State<HomeScreen> {
       height: 96.h,
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border, width: 1),
       ),
       child: Center(
@@ -561,7 +561,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: EdgeInsets.all(18.sp),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border, width: 1),
       ),
       child: Column(
@@ -596,7 +596,7 @@ class _HomeScreenState extends State<HomeScreen> {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border, width: 1),
       ),
       child: Text(

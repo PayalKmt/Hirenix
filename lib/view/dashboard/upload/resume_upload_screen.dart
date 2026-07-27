@@ -126,7 +126,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
                   width: 80.h,
                   decoration: BoxDecoration(
                     color: c.primary.withValues(alpha: .05),
-                    borderRadius: BorderRadius.circular(4.r),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Icon(
                     Icons.cloud_upload_outlined,
@@ -174,7 +174,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
         color: c.background,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border),
       ),
       child: Row(
@@ -183,7 +183,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
             padding: EdgeInsets.all(8.sp),
             decoration: BoxDecoration(
               color: c.mutedForeground.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(4.r),
+              borderRadius: BorderRadius.circular(12.r),
             ),
             child: Icon(
               Icons.description_outlined,
@@ -343,7 +343,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
       padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: c.background,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border),
       ),
       child: Row(
@@ -353,7 +353,7 @@ class _ResumeUploadScreenState extends State<ResumeUploadScreen> {
             padding: EdgeInsets.all(10.sp),
             decoration: BoxDecoration(
               color: c.mutedForeground.withValues(alpha: .05),
-              borderRadius: BorderRadius.circular(4.r),
+              borderRadius: BorderRadius.circular(12.r),
             ),
             child: SvgPicture.asset(
               "assets/svg/pro_tip.svg",

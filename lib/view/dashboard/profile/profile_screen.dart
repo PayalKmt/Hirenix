@@ -114,7 +114,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
           decoration: BoxDecoration(
             color: c.primary,
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(12.r),
           ),
           child: Text(
             'PRO',
@@ -138,7 +138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 22.h),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border, width: 1),
       ),
       child: Row(
@@ -195,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                   decoration: BoxDecoration(
                     color: c.muted,
-                    borderRadius: BorderRadius.circular(4.r),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   child: Text(
                     _providerLabel(user?.provider),
@@ -257,7 +257,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border, width: 1),
       ),
       child: Column(
@@ -267,7 +267,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: EdgeInsets.all(8.sp),
             decoration: BoxDecoration(
               color: c.primary.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(4.r),
+              borderRadius: BorderRadius.circular(12.r),
             ),
             child: Icon(icon, color: c.primary, size: 18.sp),
           ),
@@ -297,7 +297,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border, width: 1),
       ),
       child: Text(
@@ -325,7 +325,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: EdgeInsets.all(16.sp),
             decoration: BoxDecoration(
               color: c.surface,
-              borderRadius: BorderRadius.circular(4.r),
+              borderRadius: BorderRadius.circular(12.r),
               border: Border.all(color: c.border, width: 1),
             ),
             child: Column(
@@ -351,7 +351,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: c.surface,
-                borderRadius: BorderRadius.circular(4.r),
+                borderRadius: BorderRadius.circular(12.r),
                 border: Border.all(color: c.border, width: 1),
               ),
               child: Text(
@@ -398,7 +398,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: EdgeInsets.all(12.sp),
           decoration: BoxDecoration(
             color: c.surface,
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(12.r),
             border: Border.all(color: c.border, width: 1),
           ),
           child: Row(
@@ -407,7 +407,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
                   color: c.primary.withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(4.r),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Icon(
                   Icons.description_outlined,
@@ -464,7 +464,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             : _confirmLogout(context),
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: color),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -530,7 +530,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
         title: const Text('Log Out'),
         content: const Text('Are you sure you want to log out?'),
         actions: [
@@ -626,7 +626,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   Widget build(BuildContext context) {
     final c = AppTheme.of(context);
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       title: const Text('Delete Account'),
       content: SingleChildScrollView(
         child: Column(

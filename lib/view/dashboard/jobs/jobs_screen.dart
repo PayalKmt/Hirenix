@@ -74,7 +74,7 @@ class _JobsScreenState extends State<JobsScreen> {
                       padding: EdgeInsets.all(10.sp),
                       decoration: BoxDecoration(
                         color: c.primary.withValues(alpha: .1),
-                        borderRadius: BorderRadius.circular(4.r),
+                        borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Icon(
                         Icons.work_outline_rounded,
@@ -214,7 +214,7 @@ class _JobsScreenState extends State<JobsScreen> {
       padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border, width: 1),
       ),
       child: Column(
@@ -228,7 +228,7 @@ class _JobsScreenState extends State<JobsScreen> {
                 width: 44.h,
                 decoration: BoxDecoration(
                   color: c.mutedForeground.withValues(alpha: .08),
-                  borderRadius: BorderRadius.circular(4.r),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: (job.companyLogo ?? '').isNotEmpty
@@ -325,7 +325,7 @@ class _JobsScreenState extends State<JobsScreen> {
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: BoxDecoration(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.primary, width: 1),
       ),
       child: Text(
@@ -384,7 +384,7 @@ class _JobsScreenState extends State<JobsScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: c.primary,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(4.r),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
                 ),

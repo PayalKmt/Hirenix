@@ -95,7 +95,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: c.background,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border),
       ),
       child: Row(
@@ -105,7 +105,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
             padding: EdgeInsets.all(10.sp),
             decoration: BoxDecoration(
               color: c.muted.withValues(alpha: .5),
-              borderRadius: BorderRadius.circular(4.r),
+              borderRadius: BorderRadius.circular(12.r),
             ),
             child: Icon(
               Icons.description_outlined,
@@ -169,7 +169,7 @@ class _ResumeAnalyzingScreenState extends State<ResumeAnalyzingScreen>
                     width: 62.w,
                     decoration: BoxDecoration(
                       color: c.primary,
-                      borderRadius: BorderRadius.circular(4.r),
+                      borderRadius: BorderRadius.circular(12.r),
                       boxShadow: [
                         BoxShadow(
                           color: c.primary.withValues(alpha: .3),

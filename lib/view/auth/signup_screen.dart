@@ -301,19 +301,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
       fillColor: c.surface,
       contentPadding: EdgeInsets.symmetric(vertical: 16.h),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: c.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: c.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: c.primary, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         borderSide: BorderSide(color: c.destructive),
       ),
     );
@@ -330,7 +330,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             onChanged: (v) => setState(() => _agreeTerms = v ?? false),
             activeColor: c.primary,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4.r),
+              borderRadius: BorderRadius.circular(12.r),
             ),
           ),
         ),
@@ -480,7 +480,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         style: OutlinedButton.styleFrom(
           side: BorderSide(color: c.border),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(12.r),
           ),
         ),
         child: Row(

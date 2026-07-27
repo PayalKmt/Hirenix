@@ -187,7 +187,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 5.h),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(5.r),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: CustomText(
                     text: _scoreLabel(analysis.overallPercentage),
@@ -236,7 +236,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
       padding: EdgeInsets.all(18.sp),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border),
       ),
       child: Column(
@@ -257,7 +257,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
                 padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
                   color: AppConstants.warning.withValues(alpha: .12),
-                  borderRadius: BorderRadius.circular(4.r),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Icon(
                   Icons.bar_chart,
@@ -320,7 +320,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
       padding: EdgeInsets.all(18.sp),
       decoration: BoxDecoration(
         color: c.surface,
-        borderRadius: BorderRadius.circular(4.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: c.border),
       ),
       child: Column(
@@ -419,7 +419,7 @@ class _AtsScoreDetailScreenState extends State<AtsScoreDetailScreen> {
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
           decoration: BoxDecoration(
             color: c.primary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(12.r),
           ),
           child: Center(
             child: Text(

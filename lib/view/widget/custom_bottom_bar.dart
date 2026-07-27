@@ -45,7 +45,7 @@ class _CustomBottomBarState extends State<CustomBottomBar>
     final goSignIn = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
         title: const Text('Sign In Required'),
         content: const Text(
           'Please sign in or create an account to upload, analyze, or search for jobs.',
@@ -89,7 +89,7 @@ class _CustomBottomBarState extends State<CustomBottomBar>
         margin: EdgeInsets.fromLTRB(8.w, 0, 8.w, 10.h),
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: BorderRadius.circular(4.r),
+          borderRadius: BorderRadius.circular(12.r),
           border: Border.all(color: c.border, width: 1),
         ),
         child: SafeArea(
@@ -123,7 +123,7 @@ class _CustomBottomBarState extends State<CustomBottomBar>
         ),
         decoration: BoxDecoration(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(4.r),
+          borderRadius: BorderRadius.circular(12.r),
           border: isActive
               ? Border(top: BorderSide(color: c.primary, width: 2))
               : null,

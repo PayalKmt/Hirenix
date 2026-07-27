@@ -46,8 +46,7 @@ class MyApp extends StatelessWidget {
             title: 'Hirenix',
             debugShowCheckedModeBanner: false,
             theme: CustomTheme.light,
-            darkTheme: CustomTheme.dark,
-            themeMode: ThemeMode.system,
+            themeMode: ThemeMode.light,
             initialRoute: '/splash',
             routes: {
               '/splash': (context) => const SplashScreen(),

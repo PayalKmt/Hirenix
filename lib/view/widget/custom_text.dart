@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class CustomText extends StatelessWidget {
   final String text;
@@ -36,7 +35,6 @@ class CustomText extends StatelessWidget {
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,
-      fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
     );
   }
 }

@@ -38,14 +38,18 @@ class AppColors extends ThemeExtension<AppColors> {
     destructive: Color(0xFFDC4A4A),
   );
 
+  /// Brand palette ported 1:1 from the CustomHub web app's color tokens
+  /// so the Hirenix app matches the site exactly. `primary` maps to the
+  /// web app's `accent` token since that's the role it plays here (buttons,
+  /// selections, focus states).
   static const light = AppColors(
-    background: Color(0xFFF5F3F0),
+    background: Color(0xFFF8F6F1),
     surface: Color(0xFFFFFFFF),
-    foreground: Color(0xFF1A1F29),
-    muted: Color(0xFFEDEFF2),
-    mutedForeground: Color(0xFF6B7380),
-    border: Color(0xFFD0D4DA),
-    primary: Color(0xFFD9822B),
+    foreground: Color(0xFF141414),
+    muted: Color(0xFFEFECE6),
+    mutedForeground: Color(0xFF616161),
+    border: Color(0xFFE5E0DC),
+    primary: Color(0xFFF4592A),
     primaryForeground: Color(0xFFFFFFFF),
     destructive: Color(0xFFC93A3A),
   );
@@ -109,8 +113,12 @@ class AppTheme {
 class AppConstants {
   AppConstants._();
 
-  static const Color success = Color(0xFF22C55E);
-  static const Color warning = Color(0xFFF59E0B);
+  static const Color warning = Color(0xFFB45309);
+  static const Color warningBg = Color(0xFFFEF3C7);
+  static const Color info = Color(0xFF1D4ED8);
+  static const Color infoBg = Color(0xFFDBEAFE);
+  static const Color success = Color(0xFF15803D);
+  static const Color successBg = Color(0xFFDCFCE7);
   static const Color googleColor = Color(0xFFDB4437);
   static const Color linkedinColor = Color(0xFF0A66C2);
 

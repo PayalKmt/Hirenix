@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hirenix/utils/app_constants.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;
@@ -24,7 +23,6 @@ class CustomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppTheme.of(context);
-    final mono = GoogleFonts.jetBrainsMono().fontFamily;
 
     if (isOutlined) {
       return SizedBox(
@@ -38,7 +36,7 @@ class CustomButton extends StatelessWidget {
               width: 1,
             ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4.r),
+              borderRadius: BorderRadius.circular(12.r),
             ),
             padding: EdgeInsets.symmetric(horizontal: 16.w),
           ),
@@ -55,7 +53,6 @@ class CustomButton extends StatelessWidget {
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w600,
                   color: c.primary,
-                  fontFamily: mono,
                 ),
               ),
             ],
@@ -75,7 +72,7 @@ class CustomButton extends StatelessWidget {
           backgroundColor: c.primary,
           shadowColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(12.r),
           ),
         ),
         child: Container(
@@ -93,7 +90,6 @@ class CustomButton extends StatelessWidget {
                   fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                   color: c.primaryForeground,
-                  fontFamily: mono,
                 ),
               ),
             ],

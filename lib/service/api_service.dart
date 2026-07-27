@@ -36,7 +36,7 @@ class ApiService {
       decoded = null;
     }
 
-    if (response.statusCode >= 200 &&
+    if (response.statusCode >= 200 &&  
         response.statusCode < 300 &&
         decoded != null) {
       return {'success': true, 'data': decoded};
